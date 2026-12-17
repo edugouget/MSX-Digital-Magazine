@@ -504,3 +504,7 @@ python3 tools/simulator.py dist1/magazine1.dsk cbios_main_msx2_br.rom screens/ "
 Tested scenarios for the DOS 1 version: MSX2 (V9938) with the cover in SCREEN 8; MSX2+ with the cover in SCREEN 12; the same key sequence as the DOS 2 version, with programs from the contents and from buttons (including `..\PROGS\HELLO.COM`, which becomes `HELLO.COM`); pages read from the 32 KB cache identical to those read from disk; coming back through `RETURN.BAT` and `MAGPOS.DAT`; the MSX1 and 64 KB VRAM warnings. The DOS 2 version was tested on DOS 1 (it warns that it needs MSX-DOS 2) and on an MSX2 with DOS 2 (cover in SCREEN 8).
 
 > The simulator does not reproduce the real VDP timing or the real MSX-DOS. In particular, disk errors are simulated only in a simplified way (`--write-protect`), and on DOS 1 it does not confirm whether `COMMAND.COM` accepts `BASIC PROGRAM.BAS`. `COMMAND.COM`, the batch and BASIC are simulated in a simplified way. Before distributing, test in openMSX (for example, Panasonic FS-A1WSX with MSX-DOS 2, or Panasonic FS-A1 or Sony HB-F1 with MSX-DOS 1) or on a real machine.
+
+## License
+
+The source code, the tools and the sample edition are under the [MIT License](LICENSE). The MSX-DOS system files (`MSXDOS2.SYS`, `COMMAND2.COM`, `MSXDOS.SYS`, `COMMAND.COM`) and the template disks in `system/` and `system1/` belong to ASCII and are **not** included in this repository nor covered by this license.
