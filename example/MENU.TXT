@@ -1,0 +1,46 @@
+; Menu da revista. Linhas com ; são comentários.
+; Formato:  ARQUIVO.TXT  Título que aparece no índice
+; Idioma da interface da revista (rodapés, "Índice", avisos):
+; @LANG EN (inglês, o padrão), @LANG PT (português) ou @LANG ES (espanhol)
+@LANG EN
+;
+; Marcador: guarda no disquete (BOOKMARK.DAT) o artigo e a página da última
+; leitura; quando a revista é aberta de novo, ela volta para lá depois da capa.
+; (@BOOKMARK também vale.) Apague a linha para começar sempre pelo índice.
+@MARCADOR
+;
+@TIT MSX Revista Digital — Edição nº 1 — Dezembro de 2026
+;
+; Figura no menu: @IMG ARQUIVO.IMG x y  (x de 0 a 511, y de 0 a 211)
+@IMG MENU.IMG 288 44
+; Lista de artigos: @LISTA x y largura (estreita para não cobrir a figura)
+@LISTA 16 38 266
+;
+; Cores do MENU (0 a 15, veja a tabela no README):  @COR ELEMENTO tinta fundo
+; Cada artigo tem as suas: escreva @COR/@PALETA no começo do TXT dele.
+; Elementos: TEXTO TÍTULO CABEÇALHO RODAPÉ MENU SELEÇÃO ÍNDICE AVISO BORDA
+; Tire o ; da frente para experimentar um tema escuro:
+;@COR TEXTO     1 9
+;@COR MENU     12
+;@COR SELEÇÃO   9 12
+;@COR ÍNDICE   15
+;@COR TÍTULO    9 15
+;@COR BORDA     9
+; Mudar o tom de uma cor da paleta: @PALETA cor R G B (0 a 7)
+;@PALETA 9 0 0 2
+;
+; Pastas: @PASTA NOME vale para as linhas seguintes (até o próximo @PASTA).
+; Também dá para escrever o caminho direto: PASTA/ARQUIVO.TXT
+; @PASTA sozinho (ou @PASTA \) volta para a pasta da revista.
+@PASTA ARTIGOS
+BEMVINDO.TXT  Bem-vindo à revista digital
+@PASTA
+HISTORIA/HISTORIA.TXT  A história do MSX: do Japão ao Brasil
+@PASTA ARTIGOS
+EDICAO.TXT    Como criar a sua própria edição
+ACENTOS.TXT   Teste de acentuação
+TECNICO.TXT   Programando o MSX em Assembly
+; Um arquivo .COM, .BAT ou .BAS no lugar do artigo vira um programa:
+@PASTA PROGS
+HELLO.COM     Programa de exemplo (HELLO.COM)
+DEMO.BAS      Demonstração em BASIC

@@ -1,0 +1,14 @@
+# Build output (regenerate with ./build.sh)
+dist/
+dist1/
+*.zip
+# MSX-DOS template disks belong to ASCII: keep them local, do not publish
+system/*.DSK
+system/*.dsk
+system/*.SYS
+system/*.COM
+system1/*.DSK
+system1/*.dsk
+system1/*.SYS
+system1/*.COM
+__pycache__/
