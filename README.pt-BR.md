@@ -212,14 +212,20 @@ Elementos do `@COLOR` (pode escrever com ou sem acento):
 | `SUMMARY` | janela do resumo no índice (moldura na cor da tinta) | 9 1 |
 | `BORDER` | borda da tela (só uma cor) | 0 |
 
-As 16 cores da paleta:
+A paleta padrão (16 cores). Toda tela começa com ela: o índice e cada artigo; ela só muda onde houver um `@PALETTE`. R, G e B vão de 0 a 7, na mesma forma do `@PALETTE`:
 
-| nº | cor | nº | cor | nº | cor | nº | cor |
-|---|---|---|---|---|---|---|---|
-| 0 | preto | 4 | cinza | 8 | azul | 12 | amarelo |
-| 1 | branco | 5 | cinza claro | 9 | azul-marinho | 13 | laranja |
-| 2 | creme (papel) | 6 | vermelho | 10 | verde | 14 | marrom |
-| 3 | cinza escuro | 7 | vinho | 11 | verde-escuro | 15 | azul-celeste |
+| nº | cor | R G B | nº | cor | R G B |
+|---|---|---|---|---|---|
+| 0 | preto | 0 0 0 | 8 | azul | 1 2 6 |
+| 1 | branco | 7 7 7 | 9 | azul-marinho | 1 1 3 |
+| 2 | creme (papel) | 7 7 6 | 10 | verde | 1 5 1 |
+| 3 | cinza-escuro | 2 2 2 | 11 | verde-escuro | 0 2 0 |
+| 4 | cinza | 4 4 4 | 12 | amarelo | 7 6 2 |
+| 5 | cinza-claro | 6 6 6 | 13 | laranja | 7 4 1 |
+| 6 | vermelho | 6 1 1 | 14 | marrom | 4 2 1 |
+| 7 | vinho | 3 0 0 | 15 | azul-celeste | 3 5 7 |
+
+Sem nenhum `@COLOR`, cada parte da tela usa a tinta e o fundo padrão da tabela de elementos acima. Um artigo não herda as cores do índice nem de outro artigo: ele começa sempre desta paleta e dessas cores, e muda só o que definir no começo do próprio TXT.
 
 Exemplo de tema escuro para o menu (já está comentado no `MENU.TXT` de exemplo; no disquete de exemplo, o artigo "A história do MSX" tem um tema próprio):
 

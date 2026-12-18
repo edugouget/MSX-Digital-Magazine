@@ -215,14 +215,20 @@ Em 1983, ...
 | `SUMMARY` | summary window of the contents (frame in the ink color) | 9 1 |
 | `BORDER` | screen border (one color only) | 0 |
 
-The 16 palette colors:
+The default palette (16 colors). Every screen starts with it: the contents and each article; it only changes where there is a `@PALETTE`. R, G and B go from 0 to 7, in the same form as `@PALETTE`:
 
-| no. | color | no. | color | no. | color | no. | color |
-|---|---|---|---|---|---|---|---|
-| 0 | black | 4 | gray | 8 | blue | 12 | yellow |
-| 1 | white | 5 | light gray | 9 | navy blue | 13 | orange |
-| 2 | cream (paper) | 6 | red | 10 | green | 14 | brown |
-| 3 | dark gray | 7 | wine | 11 | dark green | 15 | sky blue |
+| no. | color | R G B | no. | color | R G B |
+|---|---|---|---|---|---|
+| 0 | black | 0 0 0 | 8 | blue | 1 2 6 |
+| 1 | white | 7 7 7 | 9 | navy blue | 1 1 3 |
+| 2 | cream (paper) | 7 7 6 | 10 | green | 1 5 1 |
+| 3 | dark gray | 2 2 2 | 11 | dark green | 0 2 0 |
+| 4 | gray | 4 4 4 | 12 | yellow | 7 6 2 |
+| 5 | light gray | 6 6 6 | 13 | orange | 7 4 1 |
+| 6 | red | 6 1 1 | 14 | brown | 4 2 1 |
+| 7 | wine | 3 0 0 | 15 | sky blue | 3 5 7 |
+
+With no `@COLOR`, each part of the screen uses the default ink and background of the elements table above. An article does not inherit the colors of the contents or of another article: it always starts from this palette and those colors, and changes only what is defined at the start of its own TXT.
 
 Example of a dark theme for the menu (already commented out in the sample `MENU.TXT`; on the sample disk, the article "A história do MSX" has a theme of its own):
 
