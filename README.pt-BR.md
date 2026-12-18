@@ -22,8 +22,8 @@ Há também uma **segunda montagem, para MSX2 com MSX-DOS 1, 64 KB de RAM e 128 
 * **Blocos de código** (`@CÓDIGO` … `@FIM`) para artigos técnicos: as linhas aparecem como estão, com espaços e TABs, numa faixa de cor própria.
 * **Programas externos**: uma entrada do índice ou um **botão** dentro do artigo abre um `.COM`, `.BAT` ou `.BAS` do disquete. Quando o programa termina, a revista volta ao mesmo lugar.
 * **Links entre artigos**: um botão `@LINK ARQUIVO.TXT texto` abre outro artigo; ESC volta para o artigo e a página de onde se veio. Os artigos ligados não precisam estar no índice.
-* **Cabeçalho por artigo**: `@CABEÇALHO texto` num artigo troca o título do índice na faixa superior.
-* **Extras opcionais no índice**: textos livres em qualquer lugar da tela (`@TEXTO`), uma janela com o resumo do artigo selecionado (`@RESUMO`, `@JANELA`) e numeração que pode ser desligada (`@NUMERAR NÃO`).
+* **Cabeçalho por artigo**: `@HEADER texto` num artigo troca o título do índice na faixa superior.
+* **Extras opcionais no índice**: textos livres em qualquer lugar da tela (`@TEXT`), uma janela com o resumo do artigo selecionado (`@SUMMARY`, `@WINDOW`) e numeração que pode ser desligada (`@NUMBERS OFF`).
 * **Pastas (subdiretórios)**: artigos, imagens e programas podem ficar em pastas do disquete, com `@PASTA` no índice ou caminhos como `ARTIGOS/HISTORIA.TXT`.
 * **Imagens no meio do texto**, centralizadas na coluna. Se uma imagem não couber no espaço que sobra, passa para a coluna ou página seguinte.
 * **UTF-8**: os acentos do PC aparecem no MSX. O programa também aceita arquivos do Bloco de Notas antigo (Windows-1252/Latin-1), com detecção automática.
@@ -165,10 +165,10 @@ Comandos do `MENU.TXT`:
 | `@PALETA cor R G B` | muda o tom de uma das 16 cores **no menu** (R, G e B de 0 a 7) |
 | `@LANG PT` | idioma da interface: `EN` (padrão), `PT` ou `ES`. Veja [Idioma da interface](#idioma-da-interface). |
 | `@MARCADOR` | guarda a posição de leitura (`BOOKMARK.DAT`) e volta para ela na próxima vez. `@BOOKMARK` também vale. Veja [Marcador](#marcador-posição-de-leitura). |
-| `@TEXTO x y texto` | texto livre na tela do índice, sem link, em (x, y). Até 5 textos de 60 letras; cores do elemento `TEXTO`. Também aceita `@TEXT`. |
-| `@RESUMO texto` | na(s) linha(s) **depois** de um item: resumo daquele artigo, mostrado numa janela enquanto o item está selecionado. Várias linhas `@RESUMO` se juntam. Também aceita `@SUMMARY`. Itens sem `@RESUMO` mostram a janela vazia. |
-| `@JANELA x y largura altura` | posição e tamanho da janela do resumo. O padrão é `288 156 212 40` (4 linhas de umas 34 letras). Também aceita `@WINDOW`. Cores do elemento `RESUMO`. |
-| `@NUMERAR NÃO` | tira os números da frente dos itens (`@NUMERAR SIM` volta). Também aceita `@NUMBERS OFF`. As teclas numéricas continuam abrindo os programas. |
+| `@TEXT x y texto` | texto livre na tela do índice, sem link, em (x, y). Até 5 textos de 60 letras; cores do elemento `TEXTO`. |
+| `@SUMMARY texto` | na(s) linha(s) **depois** de um item: resumo daquele artigo, mostrado numa janela enquanto o item está selecionado. Várias linhas `@SUMMARY` se juntam. Itens sem `@SUMMARY` não mostram a janela. |
+| `@WINDOW x y largura altura` | posição e tamanho da janela do resumo. O padrão é `288 156 212 40` (4 linhas de umas 34 letras). A janela sempre termina acima do rodapé: y vai até 182 e a altura é cortada para caber (no mínimo 16, uma linha). Cores do elemento `SUMMARY`. |
+| `@NUMBERS OFF` | tira os números da frente dos itens (`@NUMBERS ON` volta; `NO` e `0` também desligam). As teclas numéricas continuam abrindo os programas. |
 | `@PASTA NOME` | pasta dos artigos e programas das linhas seguintes, até o próximo `@PASTA`. `@PASTA` sozinho volta para a pasta da revista. Também aceita `@DIR`. Veja [Pastas](#pastas-subdiretórios). |
 
 ### Cores por artigo e menu
@@ -209,7 +209,7 @@ Elementos do `@COR` (pode escrever com ou sem acento):
 | `AVISO` | mensagens de arquivo não encontrado | 6, fundo do TEXTO |
 | `CÓDIGO` | blocos `@CÓDIGO` | 10 0 |
 | `BOTÃO` | botões `@BOTÃO` e `@LINK` | 1 10 |
-| `RESUMO` | janela do resumo no índice (moldura na cor da tinta) | 9 1 |
+| `SUMMARY` | janela do resumo no índice (moldura na cor da tinta) | 9 1 |
 | `BORDA` | borda da tela (só uma cor) | 0 |
 
 As 16 cores da paleta:
@@ -247,7 +247,7 @@ Nos artigos, escreva cada parágrafo numa linha só e deixe uma linha em branco 
 | `@CÓDIGO` … `@FIM` | bloco de código (também `@CODIGO` ou `@CODE`) |
 | `@BOTÃO PROG.COM texto` | botão que executa o programa (também `@BOTAO` ou `@PROGRAMA`) |
 | `@LINK OUTRO.TXT texto` | botão que abre outro artigo (veja [Links entre artigos](#links-entre-artigos)) |
-| `@CABEÇALHO texto` | texto da faixa superior deste artigo, no lugar do título do índice (também `@CABECALHO` ou `@HEADER`) |
+| `@HEADER texto` | texto da faixa superior deste artigo, no lugar do título do índice |
 | `@@texto` | mostra uma linha que começa com `@` |
 | `@qualquer coisa` | comentário, não aparece |
 
@@ -327,7 +327,7 @@ Todo botão cujo arquivo não é um programa (`.COM`, `.BAT`, `.BAS`) abre esse 
 
 * O link é escolhido como qualquer botão: pelo número, ou com TAB e ENTER (↑ ↓ e A no joystick).
 * **ESC volta** para o artigo e a página onde estava o link. Dá para encadear até **4 níveis** de links; além disso, o link é ignorado.
-* O cabeçalho do artigo ligado é o texto do botão, a não ser que o artigo tenha o seu próprio `@CABEÇALHO`.
+* O cabeçalho do artigo ligado é o texto do botão, a não ser que o artigo tenha o seu próprio `@HEADER`.
 * Os artigos ligados não precisam estar no `MENU.TXT`. No disquete de exemplo, o `SIGLAS.TXT` só é alcançado por link.
 * Os caminhos seguem as regras dos botões: relativos à pasta do artigo atual, `\` a partir da pasta da revista, `..` para a pasta de cima. A versão DOS 1 usa só o nome do arquivo.
 * O marcador (`@MARCADOR`) e a volta dos programas guardam o artigo aberto **pelo índice** e a página onde estava o primeiro link.
@@ -339,20 +339,20 @@ Todo botão cujo arquivo não é um programa (`.COM`, `.BAT`, `.BAS`) abre esse 
 Tudo opcional, no `MENU.TXT`:
 
 ```
-@TEXTO 26 150 Passe pelos artigos com as setas
-@TEXTO 26 162 para ver o resumo de cada um.
-@JANELA 288 158 216 40
-;@NUMERAR NÃO
+@TEXT 26 150 Passe pelos artigos com as setas
+@TEXT 26 162 para ver o resumo de cada um.
+@WINDOW 288 158 216 40
+;@NUMBERS OFF
 BEMVINDO.TXT  Bem-vindo à revista digital
-@RESUMO Como navegar, imagens, programas e
-@RESUMO links que levam de um artigo a outro.
+@SUMMARY Como navegar, imagens, programas e
+@SUMMARY links que levam de um artigo a outro.
 HISTORIA.TXT  A história do MSX
-@RESUMO Do padrão japonês de 1983 ao MSX2+.
+@SUMMARY Do padrão japonês de 1983 ao MSX2+.
 ```
 
-* A janela do resumo só aparece se pelo menos um item tiver `@RESUMO`. O texto é quebrado para caber na janela; o que não couber é cortado.
+* A janela do resumo só aparece nos itens que têm `@SUMMARY`; nos outros, a área dela é limpa. O texto é quebrado para caber na janela; o que não couber é cortado. Não ponha a janela sobre uma figura: a área limpa apagaria aquele pedaço dela.
 * O resumo é lido do `MENU.TXT` (que está no cache) a cada troca de seleção: leva uns 0,08 s.
-* O `@TEXTO` é desenhado depois da lista, então pode ficar ao lado ou abaixo dela. Cuidado com as figuras (`@IMG`) e com a janela: tudo é desenhado por cima das figuras.
+* O `@TEXT` é desenhado depois da lista, então pode ficar ao lado ou abaixo dela. Cuidado com as figuras (`@IMG`) e com a janela: tudo é desenhado por cima das figuras.
 
 ### Pastas (subdiretórios)
 
@@ -528,7 +528,7 @@ O formato `.IMG` é: largura (2 bytes) + altura (2 bytes) + linhas de `largura/2
 python3 tools/simulator.py dist2/magazine2.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,RIGHT,c,ESC"
 ```
 
-Cenários testados: mapper de 256 KB, de 128 KB (cache de 32 KB, capa lida do disco) e sem mapper; links entre artigos (3 níveis, ESC voltando para a página certa em cada nível, cabeçalho vindo do botão e do `@CABEÇALHO`); a janela do resumo mudando com ↑ ↓; `@TEXTO`; `@NUMERAR NÃO`; interrupção do pré-desenho; 1 e 2 colunas; arquivos UTF-8 e Windows-1252; blocos de código atravessando páginas; programas pelo índice, por número e por TAB+ENTER; volta numa página que começa dentro de um bloco de código; revista aberta sem o `MAG.BAT`; artigos, imagens e programas em pastas (com `@PASTA`, caminho direto, `\` e `..`), o mesmo nome em pastas diferentes e uma pasta que não existe; a navegação só com o joystick (índice, artigos, botões A e B, escolha de botão com ↑ ↓); disquetes gravados sobre o do MSX-DOS 2.44 e o do 1.03; a interface em inglês, português e espanhol (`@LANG`), nas duas versões; o marcador (`@MARCADOR`) nas duas versões: gravado ao sair do artigo, não regravado quando a página não mudou, a sessão seguinte voltando à mesma página (também a página 7 de um artigo de 61 KB lido do disco, com ← recalculando as páginas anteriores), um marcador de um arquivo que não está mais no `MENU.TXT` (ignorado) e um disquete protegido contra gravação (a revista continua e para de tentar). O simulador avisa cada arquivo pedido que não está no disco.
+Cenários testados: mapper de 256 KB, de 128 KB (cache de 32 KB, capa lida do disco) e sem mapper; links entre artigos (3 níveis, ESC voltando para a página certa em cada nível, cabeçalho vindo do botão e do `@HEADER`); a janela do resumo mudando com ↑ ↓; `@TEXT`; `@NUMBERS OFF`; a janela escondida nos itens sem `@SUMMARY` e mantida acima do rodapé; interrupção do pré-desenho; 1 e 2 colunas; arquivos UTF-8 e Windows-1252; blocos de código atravessando páginas; programas pelo índice, por número e por TAB+ENTER; volta numa página que começa dentro de um bloco de código; revista aberta sem o `MAG.BAT`; artigos, imagens e programas em pastas (com `@PASTA`, caminho direto, `\` e `..`), o mesmo nome em pastas diferentes e uma pasta que não existe; a navegação só com o joystick (índice, artigos, botões A e B, escolha de botão com ↑ ↓); disquetes gravados sobre o do MSX-DOS 2.44 e o do 1.03; a interface em inglês, português e espanhol (`@LANG`), nas duas versões; o marcador (`@MARCADOR`) nas duas versões: gravado ao sair do artigo, não regravado quando a página não mudou, a sessão seguinte voltando à mesma página (também a página 7 de um artigo de 61 KB lido do disco, com ← recalculando as páginas anteriores), um marcador de um arquivo que não está mais no `MENU.TXT` (ignorado) e um disquete protegido contra gravação (a revista continua e para de tentar). O simulador avisa cada arquivo pedido que não está no disco.
 
 Para a versão DOS 1, use `--dos1`. O simulador passa a oferecer só as funções do MSX-DOS 1 (FCB) e interrompe com erro se o programa chamar uma função do DOS 2. Ele também faz o papel do `MAG.BAT` do DOS 1, com o `RETURN.BAT` e o `MAGPOS.DAT` gravados no disquete simulado. O VDP segue a ROM: com a ROM de MSX2 do C-BIOS ele é um V9938, sem YJK; com a de MSX2+, um V9958. `--vram 64` simula um micro com 64 KB de VRAM.
 

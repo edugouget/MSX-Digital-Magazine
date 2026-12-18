@@ -17,19 +17,20 @@
 @LISTA 16 38 266
 ;
 ; Índice sem números: tire o ; da linha abaixo.
-;@NUMERAR NÃO
+;@NUMBERS OFF
 ;
-; Textos sem link na tela do menu: @TEXTO x y texto (até 5)
-@TEXTO 26 150 Passe pelos artigos com as setas
-@TEXTO 26 162 para ver o resumo de cada um.
+; Textos sem link na tela do menu: @TEXT x y texto (até 5)
+@TEXT 26 150 Passe pelos artigos com as setas
+@TEXT 26 162 para ver o resumo de cada um.
 ;
-; Janela de resumo: @JANELA x y largura altura. Cada artigo ganha um
-; resumo com uma ou mais linhas @RESUMO logo abaixo dele.
-@JANELA 288 158 216 40
+; Janela de resumo: @WINDOW x y largura altura. Cada artigo ganha um
+; resumo com uma ou mais linhas @SUMMARY logo abaixo dele.
+; Itens sem @SUMMARY não mostram a janela.
+@WINDOW 288 158 216 40
 ;
 ; Cores do MENU (0 a 15, veja a tabela no README):  @COR ELEMENTO tinta fundo
 ; Cada artigo tem as suas: escreva @COR/@PALETA no começo do TXT dele.
-; Elementos: TEXTO TÍTULO CABEÇALHO RODAPÉ MENU SELEÇÃO ÍNDICE AVISO BORDA
+; Elementos: TEXTO TÍTULO CABEÇALHO RODAPÉ MENU SELEÇÃO ÍNDICE AVISO CÓDIGO BOTÃO SUMMARY BORDA
 ; Tire o ; da frente para experimentar um tema escuro:
 ;@COR TEXTO     1 9
 ;@COR MENU     12
@@ -45,21 +46,20 @@
 ; @PASTA sozinho (ou @PASTA \) volta para a pasta da revista.
 @PASTA ARTIGOS
 BEMVINDO.TXT  Bem-vindo à revista digital
-@RESUMO Como navegar, imagens, programas e
-@RESUMO links que levam de um artigo a outro.
+@SUMMARY Como navegar, imagens, programas e
+@SUMMARY links que levam de um artigo a outro.
 @PASTA
 HISTORIA/HISTORIA.TXT  A história do MSX: do Japão ao Brasil
-@RESUMO Do MSX1 de 1983 ao turbo R, passando pelo Expert e pelo Hotbit.
+@SUMMARY Do MSX1 de 1983 ao turbo R, passando pelo Expert e pelo Hotbit.
 @PASTA ARTIGOS
 EDICAO.TXT    Como criar a sua própria edição
-@RESUMO Os comandos do MENU.TXT e dos artigos, e as ferramentas do PC.
+@SUMMARY Os comandos do MENU.TXT e dos artigos, e as ferramentas do PC.
 ACENTOS.TXT   Teste de acentuação
-@RESUMO Todas as letras acentuadas do português e do espanhol.
 TECNICO.TXT   Programando o MSX em Assembly
-@RESUMO Blocos de código em Z80 e botões que abrem programas.
+@SUMMARY Blocos de código em Z80 e botões que abrem programas.
 ; Um arquivo .COM, .BAT ou .BAS no lugar do artigo vira um programa:
 @PASTA PROGS
 HELLO.COM     Programa de exemplo (HELLO.COM)
-@RESUMO Um .COM pequeno: a revista sai, roda o programa e volta.
+@SUMMARY Um .COM pequeno: a revista sai, roda o programa e volta.
 DEMO.BAS      Demonstração em BASIC
-@RESUMO Um programa em MSX-BASIC aberto direto do índice.
+@SUMMARY Um programa em MSX-BASIC aberto direto do índice.

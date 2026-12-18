@@ -1,6 +1,6 @@
 @ Este artigo não está no índice: ele só abre pelos links dos outros.
-@ @CABEÇALHO troca o título da barra de cima (que viria do link).
-@CABEÇALHO Glossário — as siglas do MSX
+@ @HEADER troca o título da barra de cima (que viria do link).
+@HEADER Glossário — as siglas do MSX
 @TIT Glossário
 ASCII — empresa japonesa que criou o padrão MSX junto com a Microsoft, em 1983.
 
