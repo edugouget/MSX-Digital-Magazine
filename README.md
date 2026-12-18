@@ -16,15 +16,15 @@ There is also a **second build, for MSX2 with MSX-DOS 1, 64 KB of RAM and 128 KB
 * **Contents and articles in SCREEN 7**: 512×212 dots, the highest VDP resolution. Fits 2 columns of 40 characters or 1 column of 82.
 * **Navigable contents**: the ↑ ↓ arrows choose the article and ENTER opens it.
 * **Interface in English, Portuguese or Spanish**: English is the default; `@LANG EN`, `@LANG PT` or `@LANG ES` in `MENU.TXT` chooses the language of the footers, of the word "Contents/Índice" and of the warnings.
-* **Bookmark**: with `@MARCADOR` in `MENU.TXT`, the magazine remembers the article and the page where the reader stopped, in a file on its own disk, and goes back there the next time it is opened.
+* **Bookmark**: with `@BOOKMARK` in `MENU.TXT`, the magazine remembers the article and the page where the reader stopped, in a file on its own disk, and goes back there the next time it is opened.
 * **Joystick**: the joystick arrows and buttons A and B (port 1 or 2) do the same as the keyboard.
-* **Articles in TXT**: the text is wrapped and paginated automatically. The `@TIT`, `@IMG`, `@COL` and `@PAG` commands give titles, images and column or page breaks.
-* **Code blocks** (`@CÓDIGO` … `@FIM`) for technical articles: lines show as they are, with spaces and TABs, on a band of their own color.
+* **Articles in TXT**: the text is wrapped and paginated automatically. The `@TITLE`, `@IMAGE`, `@COLUMN` and `@PAGE` commands give titles, images and column or page breaks.
+* **Code blocks** (`@CODE` … `@END`) for technical articles: lines show as they are, with spaces and TABs, on a band of their own color.
 * **External programs**: a contents entry or a **button** inside an article opens a `.COM`, `.BAT` or `.BAS` from the disk. When the program ends, the magazine comes back to the same place.
 * **Links between articles**: a `@LINK FILE.TXT text` button opens another article; ESC goes back to the article and the page you came from. Linked articles do not need to be in the contents.
 * **Header per article**: `@HEADER text` in an article replaces the contents title on the top band.
 * **Optional extras on the contents**: free texts anywhere on the screen (`@TEXT`), a window with a summary of the selected article (`@SUMMARY`, `@WINDOW`) and numbering that can be turned off (`@NUMBERS OFF`).
-* **Folders (subdirectories)**: articles, images and programs can be in folders on the disk, with `@PASTA` in the contents or paths such as `ARTIGOS/HISTORIA.TXT`.
+* **Folders (subdirectories)**: articles, images and programs can be in folders on the disk, with `@FOLDER` in the contents or paths such as `ARTIGOS/HISTORIA.TXT`.
 * **Images in the middle of the text**, centered in the column. If an image does not fit in the space left, it moves to the next column or page.
 * **UTF-8**: accents typed on the PC show up on the MSX. The program also accepts files from old Notepad (Windows-1252/Latin-1), detected automatically.
 * **Three-level cache** (see below).
@@ -83,9 +83,9 @@ At the MSX-DOS 2 prompt, type `MAG`, which runs `MAG.BAT`. The generated disk ha
 The magazine interface (help footers, the word above the list, "Page", "(end)", the warnings and the default magazine name) is in **English**. A line in `MENU.TXT` chooses another language:
 
 ```
-@LANG PT        ; Portuguese  (also accepts @IDIOMA PT, PORTUGUES)
+@LANG PT        ; Portuguese  (PT, PORTUGUESE)
 @LANG EN        ; English     (the default, without @LANG)
-@LANG ES        ; Spanish     (ES, ESPANOL, SPANISH)
+@LANG ES        ; Spanish     (ES, SPANISH)
 ```
 
 | Text | EN | PT | ES |
@@ -96,7 +96,7 @@ The magazine interface (help footers, the word above the list, "Page", "(end)", 
 
 ![interface in English, Portuguese and Spanish](docs/11-idiomas.png)
 
-The messages shown before `MENU.TXT` is read (for example "MAGAZINE requires an MSX2 or newer.", "MENU.TXT not found on the disk.") are always in English. The commands of `MENU.TXT` and of the articles (`@TIT`, `@PASTA`, `@BOTÃO`, `@CÓDIGO`...) stay the same in every language.
+The messages shown before `MENU.TXT` is read (for example "MAGAZINE requires an MSX2 or newer.", "MENU.TXT not found on the disk.") are always in English. The commands of `MENU.TXT` and of the articles (`@TITLE`, `@FOLDER`, `@BUTTON`, `@CODE`...) stay the same in every language.
 
 How it works: the texts of the three languages sit at the end of `MAGAZINE.COM`, after the program area. At startup they are copied to an off-screen VRAM area (page 1, 1F000h), because the magazine work area takes that place in RAM. After `MENU.TXT` is read, only the chosen language comes back to RAM (about 340 bytes: in page 1 in the DOS 2 version, in page 3 in the DOS 1 version).
 
@@ -105,7 +105,7 @@ How it works: the texts of the three languages sit at the end of `MAGAZINE.COM`,
 With the line below in `MENU.TXT`, the magazine keeps the article and the page of the last reading and goes back to them the next time it is opened. Both versions (DOS 2 and DOS 1) do it.
 
 ```
-@MARCADOR       ; also accepts @BOOKMARK
+@BOOKMARK       ; also accepts @BOOKMARK
 ```
 
 * **Where:** in the `BOOKMARK.DAT` file, next to `MENU.TXT`. Each magazine has its own bookmark, because each one is on its own disk (or folder).
@@ -115,7 +115,7 @@ With the line below in `MENU.TXT`, the magazine keeps the article and the page o
 * **Content:** one line of text, like `MAGPOS`, plus the name of the article: `00001 00002 01931 00000 00002 HISTORIA.TXT` (article, page, position of the page in the text, code block, columns, file). If `MENU.TXT` changes and that item is no longer the same file, the bookmark is ignored and the magazine starts on the contents as usual. To forget the position, delete `BOOKMARK.DAT`.
 * **Write-protected disk (or another write error):** the magazine does not show an error and keeps working; it just stops trying to write the bookmark until it is opened again. On DOS 2 it sets a disk error routine (`64h`) that answers "abort" only while the bookmark is being written, and the abort routine goes back to the contents. On DOS 1 the disk error vector does the same (`DISKVE`).
 
-Without `@MARCADOR`, the magazine never writes to the disk except for the files used to run programs.
+Without `@BOOKMARK`, the magazine never writes to the disk except for the files used to run programs.
 
 ## The disk
 
@@ -147,10 +147,10 @@ To make the disk boot straight into MSX-DOS 2, there are several ways:
 ```
 ; lines starting with ; are comments
 @LANG EN
-@TIT MSX Revista Digital — Edição nº 1
-@IMG MENU.IMG 288 44
-@LISTA 16 38 266
-@COR SELEÇÃO 1 6
+@TITLE MSX Revista Digital — Edição nº 1
+@IMAGE MENU.IMG 288 44
+@LIST 16 38 266
+@COLOR SELECTION 1 6
 BEMVINDO.TXT  Bem-vindo à revista digital
 HISTORIA.TXT  A história do MSX
 ```
@@ -161,59 +161,59 @@ Each item line is `FILE.TXT  Title shown in the contents`. The sample edition is
 
 | Command | Effect |
 |---|---|
-| `@TIT text` | magazine name in the contents header |
-| `@IMG PHOTO.IMG x y` | picture on the menu, with its corner at (x, y). x goes from 0 to 511 and y from 0 to 211. Without x, the picture sits against the right edge; without y, it goes at the height of the list. Up to 4 pictures. |
-| `@LISTA x y width` | position and width of the article list. The default is `30 38 452`. Make the list narrower so it does not cover the pictures, because it is drawn on top of them. |
-| `@COR ELEMENT ink background` | colors of one part of the **menu** screen (numbers from the table below; the background is optional) |
-| `@PALETA color R G B` | changes the shade of one of the 16 colors **on the menu** (R, G and B from 0 to 7) |
+| `@TITLE text` | magazine name in the contents header |
+| `@IMAGE PHOTO.IMG x y` | picture on the menu, with its corner at (x, y). x goes from 0 to 511 and y from 0 to 211. Without x, the picture sits against the right edge; without y, it goes at the height of the list. Up to 4 pictures. |
+| `@LIST x y width` | position and width of the article list. The default is `30 38 452`. Make the list narrower so it does not cover the pictures, because it is drawn on top of them. |
+| `@COLOR ELEMENT ink background` | colors of one part of the **menu** screen (numbers from the table below; the background is optional) |
+| `@PALETTE color R G B` | changes the shade of one of the 16 colors **on the menu** (R, G and B from 0 to 7) |
 | `@LANG PT` | interface language: `EN` (default), `PT` or `ES`. See [Interface language](#interface-language). |
-| `@MARCADOR` | keeps the reading position (`BOOKMARK.DAT`) and goes back to it the next time. `@BOOKMARK` also works. See [Bookmark](#bookmark-reading-position). |
-| `@TEXT x y text` | free text on the contents screen, with no link, at (x, y). Up to 5 texts of 60 letters; colors of the `TEXTO` element. |
+| `@BOOKMARK` | keeps the reading position (`BOOKMARK.DAT`) and goes back to it the next time. See [Bookmark](#bookmark-reading-position). |
+| `@TEXT x y text` | free text on the contents screen, with no link, at (x, y). Up to 5 texts of 60 letters; colors of the `TEXT` element. |
 | `@SUMMARY text` | on the line(s) **after** an item: summary of that article, shown in a window while the item is selected. Several `@SUMMARY` lines are joined. Items without `@SUMMARY` show no window. |
 | `@WINDOW x y width height` | position and size of the summary window. The default is `288 156 212 40` (4 lines of about 34 letters). The window always ends above the footer: y goes up to 182 and the height is cut to fit (at least 16, one line). Colors of the `SUMMARY` element. |
 | `@NUMBERS OFF` | turns off the numbers in front of the items (`@NUMBERS ON` turns them back on; `NO` and `0` also turn them off). The number keys still open the programs. |
-| `@PASTA NAME` | folder of the articles and programs on the following lines, up to the next `@PASTA`. `@PASTA` alone goes back to the magazine folder. `@DIR` also works. See [Folders](#folders-subdirectories). |
+| `@FOLDER NAME` | folder of the articles and programs on the following lines, up to the next `@FOLDER`. `@FOLDER` alone goes back to the magazine folder. See [Folders](#folders-subdirectories). |
 
 ### Colors per article and menu
 
 Each screen has its own color scheme:
 
-* **Menu:** uses the `@COR` and `@PALETA` of `MENU.TXT`.
-* **Article:** uses the `@COR` and `@PALETA` written **at the start of the TXT itself**, before the first text, `@TIT`, `@IMG`, `@COL` or `@PAG`. Blank lines and comments (`@ text`) may come before them.
+* **Menu:** uses the `@COLOR` and `@PALETTE` of `MENU.TXT`.
+* **Article:** uses the `@COLOR` and `@PALETTE` written **at the start of the TXT itself**, before the first text, `@TITLE`, `@IMAGE`, `@COLUMN` or `@PAGE`. Blank lines and comments (`@ text`) may come before them.
 * **Whatever is not defined** keeps the default colors from the table below. An article does **not** inherit the colors of the menu or of another article.
 
 The palette changes at the very moment the page appears. When going back to the contents, the magazine restores the menu colors.
 
 ```
 @ Colors for this article only
-@COR TEXTO      1 9
-@COR TÍTULO     9 12
-@COR CABEÇALHO  9 12
-@COR RODAPÉ    12 9
-@COR BORDA      9
-@PALETA 9 0 0 2
-@TIT A história do MSX
+@COLOR TEXT      1 9
+@COLOR TITLE     9 12
+@COLOR HEADER  9 12
+@COLOR FOOTER    12 9
+@COLOR BORDER      9
+@PALETTE 9 0 0 2
+@TITLE A história do MSX
 Em 1983, ...
 ```
 
 ![article with its own colors](docs/6-artigo-tema.png)
 
-`@COR` elements (with or without accents):
+`@COLOR` elements:
 
 | Element | What it paints | Default (ink background) |
 |---|---|---|
-| `TEXTO` (text) | article text and the background of every screen | 0 2 |
-| `TÍTULO` (title) | `@TIT` bands inside articles | 1 8 |
-| `CABEÇALHO` (header) | top band | 1 6 |
-| `RODAPÉ` (footer) | bottom band | 1 3 |
-| `MENU` | list items | 9, TEXTO background |
-| `SELEÇÃO` (selection) | chosen item | 1 9 |
-| `ÍNDICE` (contents) | the word "Contents" and the rule | 7, TEXTO background |
-| `AVISO` (warning) | file not found messages | 6, TEXTO background |
-| `CÓDIGO` (code) | `@CÓDIGO` blocks | 10 0 |
-| `BOTÃO` (button) | `@BOTÃO` and `@LINK` buttons | 1 10 |
+| `TEXT` | article text and the background of every screen | 0 2 |
+| `TITLE` | `@TITLE` bands inside articles | 1 8 |
+| `HEADER` | top band | 1 6 |
+| `FOOTER` | bottom band | 1 3 |
+| `MENU` | list items | 9, TEXT background |
+| `SELECTION` | chosen item | 1 9 |
+| `CONTENTS` | the word "Contents" and the rule | 7, TEXT background |
+| `WARNING` | file not found messages | 6, TEXT background |
+| `CODE` | `@CODE` blocks | 10 0 |
+| `BUTTON` | `@BUTTON` and `@LINK` buttons | 1 10 |
 | `SUMMARY` | summary window of the contents (frame in the ink color) | 9 1 |
-| `BORDA` (border) | screen border (one color only) | 0 |
+| `BORDER` | screen border (one color only) | 0 |
 
 The 16 palette colors:
 
@@ -227,53 +227,53 @@ The 16 palette colors:
 Example of a dark theme for the menu (already commented out in the sample `MENU.TXT`; on the sample disk, the article "A história do MSX" has a theme of its own):
 
 ```
-@COR TEXTO    1 9
-@COR MENU    12
-@COR SELEÇÃO  9 12
-@COR ÍNDICE  15
-@COR TÍTULO   9 15
-@COR BORDA    9
-@PALETA 9 0 0 2
+@COLOR TEXT    1 9
+@COLOR MENU    12
+@COLOR SELECTION  9 12
+@COLOR CONTENTS  15
+@COLOR TITLE   9 15
+@COLOR BORDER    9
+@PALETTE 9 0 0 2
 ```
 
 ![menu with a dark theme](docs/5-menu-tema.png)
 
-> `.IMG` images use the same palette. So `@COR` does not affect them, but `@PALETA` also changes the colors of the pictures that use that color. Pick a color that is rarely used in the photos, or convert the photos with that in mind.
+> `.IMG` images use the same palette. So `@COLOR` does not affect them, but `@PALETTE` also changes the colors of the pictures that use that color. Pick a color that is rarely used in the photos, or convert the photos with that in mind.
 
 In articles, write each paragraph on a single line and leave a blank line between paragraphs. Commands go at the start of the line:
 
 | Command | Effect |
 |---|---|
-| `@TIT text` | highlighted title |
-| `@IMG PHOTO.IMG` | inserts the image |
-| `@COL` / `@PAG` | jumps to the next column / page |
-| `@CÓDIGO` … `@FIM` | code block (also `@CODIGO` or `@CODE`) |
-| `@BOTÃO PROG.COM text` | button that runs the program (also `@BOTAO` or `@PROGRAMA`) |
+| `@TITLE text` | highlighted title |
+| `@IMAGE PHOTO.IMG` | inserts the image |
+| `@COLUMN` / `@PAGE` | jumps to the next column / page |
+| `@CODE` … `@END` | code block |
+| `@BUTTON PROG.COM text` | button that runs the program |
 | `@LINK OTHER.TXT text` | button that opens another article (see [Links between articles](#links-between-articles)) |
 | `@HEADER text` | text of the top band of this article, in place of the title from the contents |
 | `@@text` | shows a line that starts with `@` |
 | `@anything else` | comment, not shown |
 
-Commands work with or without accents (`@TÍTULO`, `@PÁGINA`, `@CÓDIGO`, `@BOTÃO`...).
+Commands are written in English and may be in upper or lower case (`@TITLE`, `@title`).
 
 ### Code blocks
 
 ```
-@CÓDIGO
+@CODE
 ; Prints a message through MSX-DOS
 	org	0100h
 start:	ld	de,text		; DE = message
 	ld	c,09h		; _STROUT
 	call	0005h
 	ret
-@FIM
+@END
 ```
 
 * **Lines:** each line of the file is one line on the screen, without joining words. Spaces stay as they are and TAB advances to the next multiple of 4 characters.
 * **Long lines:** continue on the next line, cut at the character (40 characters in 2 columns, 82 in 1 column).
-* **Commands inside the block:** do not apply. `@TIT`, `@IMG` etc. show as text; only a line starting with `@FIM` ends the block.
+* **Commands inside the block:** do not apply. `@TITLE`, `@IMAGE` etc. show as text; only a line starting with `@END` ends the block.
 * **Pages:** a block can span columns and pages.
-* **Colors:** the band uses the `CÓDIGO` element of `@COR` (default: green on black).
+* **Colors:** the band uses the `CODE` element of `@COLOR` (default: green on black).
 
 ### External programs
 
@@ -284,11 +284,11 @@ HELLO.COM     Programa de exemplo (HELLO.COM)
 DEMO.BAS      Demonstração em BASIC
 ```
 
-**In an article:** use a button. Each page takes up to 4 buttons, numbered 1 to 4 on that page. Press the number, or TAB to choose and ENTER to run. The button color is the `BOTÃO` element of `@COR`; the chosen button uses the `SELEÇÃO` color. Without text, the button shows the file name.
+**In an article:** use a button. Each page takes up to 4 buttons, numbered 1 to 4 on that page. Press the number, or TAB to choose and ENTER to run. The button color is the `BUTTON` element of `@COLOR`; the chosen button uses the `SELECTION` color. Without text, the button shows the file name.
 
 ```
-@BOTÃO HELLO.COM Open the sample program
-@BOTÃO DEMO.BAS BASIC demo
+@BUTTON HELLO.COM Open the sample program
+@BUTTON DEMO.BAS BASIC demo
 ```
 
 ![code block and button](docs/7-codigo-botao.png) ![button chosen with TAB](docs/8-botao-escolhido.png)
@@ -321,7 +321,7 @@ Going back from page N to an earlier page can take a few tenths of a second per 
 
 ![link buttons and the linked article with its own header](docs/13-link.png)
 
-Any button whose file is not a program (`.COM`, `.BAT`, `.BAS`) opens that file as an article. `@LINK` is the same as `@BOTÃO`, it only makes the intent clearer:
+Any button whose file is not a program (`.COM`, `.BAT`, `.BAS`) opens that file as an article. `@LINK` is the same as `@BUTTON`, it only makes the intent clearer:
 
 ```
 @LINK SIGLAS.TXT Glossary: the MSX acronyms
@@ -333,7 +333,7 @@ Any button whose file is not a program (`.COM`, `.BAT`, `.BAS`) opens that file 
 * The header of the linked article is the text of the button, unless the article has its own `@HEADER`.
 * Linked articles do not need to be in `MENU.TXT`. On the sample disk, `SIGLAS.TXT` is only reached through a link.
 * Paths follow the same rules as buttons: relative to the folder of the current article, `\` from the magazine folder, `..` for the folder above. The DOS 1 version only uses the file name.
-* The bookmark (`@MARCADOR`) and the return from programs remember the article that was opened **from the contents** and the page where the first link was.
+* The bookmark (`@BOOKMARK`) and the return from programs remember the article that was opened **from the contents** and the page where the first link was.
 
 ![contents with free texts, summary window and numbering](docs/12-menu-resumo.png)
 
@@ -355,28 +355,28 @@ HISTORIA.TXT  The history of MSX
 
 * The summary window only appears on items that have `@SUMMARY`; on the others its area is cleared. The text is wrapped to fit the window; what does not fit is cut. Do not put the window over a picture: the cleared area would erase that part of it.
 * The summary is read from `MENU.TXT` (which is in the cache) each time the selection changes: it takes about 0.08 s.
-* `@TEXT` is drawn after the list, so it may sit next to it or under it. Mind the pictures (`@IMG`) and the window: everything is drawn on top of the pictures.
+* `@TEXT` is drawn after the list, so it may sit next to it or under it. Mind the pictures (`@IMAGE`) and the window: everything is drawn on top of the pictures.
 
 ### Folders (subdirectories)
 
 Articles, images and programs can be in folders. Paths use `/` or `\` (either one):
 
 ```
-@PASTA ARTIGOS
+@FOLDER ARTIGOS
 BEMVINDO.TXT  Bem-vindo à revista digital      → ARTIGOS\BEMVINDO.TXT
 EDICAO.TXT    Como criar a sua própria edição  → ARTIGOS\EDICAO.TXT
-@PASTA
+@FOLDER
 HISTORIA/HISTORIA.TXT  A história do MSX       → HISTORIA\HISTORIA.TXT
-@PASTA PROGS
+@FOLDER PROGS
 HELLO.COM     Programa de exemplo              → PROGS\HELLO.COM
 ```
 
 Rules:
 
-* **In `MENU.TXT`**, paths start at the magazine folder or at the folder of the last `@PASTA`. The menu `@IMG` always starts at the magazine folder.
-* **Inside an article**, `@IMG` and `@BOTÃO` start **at the article's folder**. So an article and its images can move together to any folder without changing anything in the TXT.
-* **A leading `\`** (`@IMG \LOGO.IMG`, `@BOTÃO \PROGS\HELLO.COM`) starts at the magazine folder.
-* **`..`** goes up one folder: in the article `ARTIGOS\TECNICO.TXT`, `@BOTÃO ..\PROGS\HELLO.COM` opens `PROGS\HELLO.COM`.
+* **In `MENU.TXT`**, paths start at the magazine folder or at the folder of the last `@FOLDER`. The menu `@IMAGE` always starts at the magazine folder.
+* **Inside an article**, `@IMAGE` and `@BUTTON` start **at the article's folder**. So an article and its images can move together to any folder without changing anything in the TXT.
+* **A leading `\`** (`@IMAGE \LOGO.IMG`, `@BUTTON \PROGS\HELLO.COM`) starts at the magazine folder.
+* **`..`** goes up one folder: in the article `ARTIGOS\TECNICO.TXT`, `@BUTTON ..\PROGS\HELLO.COM` opens `PROGS\HELLO.COM`.
 * Programs are run with their path (`PROGS\HELLO.COM`, `BASIC PROGS\DEMO.BAS`), but the current folder is still the magazine's. A `.BAS` that returns with `CALL SYSTEM("MAG")` keeps working.
 * Files with the same name in different folders are not mixed up, not even in the cache.
 * **Limits:** up to 11 different folders per edition, counting those of the contents and those of the articles; a folder path has up to 23 characters and a path written in a TXT up to 32; 8.3 names (up to 8 characters, dot and 3 characters). A path beyond these limits shows as "not found".
@@ -405,7 +405,7 @@ pasmo --equ DOS1=1 src/magazine.asm MAGAZINE.COM
 |---|---|---|
 | Cover | `COVER.SCC` in SCREEN 12 (19,268 colors) | `COVER.SC8` in SCREEN 8 (256 colors, dithered). On an MSX2+, it uses `COVER.SCC` if it is on the disk. |
 | Files | DOS 2 *handle* functions | DOS 1 FCBs (at most 3 open) |
-| Folders | yes | **no**: everything is in the root, with at most 112 files. Paths written in the TXT files (`ARTIGOS/X.TXT`, `..\PROGS\HELLO.COM`, `@PASTA`) are still accepted: the DOS 1 version only uses the file name. So the same `MENU.TXT` and articles work for both versions. |
+| Folders | yes | **no**: everything is in the root, with at most 112 files. Paths written in the TXT files (`ARTIGOS/X.TXT`, `..\PROGS\HELLO.COM`, `@FOLDER`) are still accepted: the DOS 1 version only uses the file name. So the same `MENU.TXT` and articles work for both versions. |
 | File cache | up to 192 KB in the Memory Mapper | **30 KB** in RAM pages 1 and 2 (8000h–BFFFh and 4000h–78E1h), which are free in the TPA; the contents window, the link history and the menu texts sit at 78E2h–7FFFh. The contents and the open article with its images fit; the cover is read from disk. |
 | Pre-drawing of the next page | same (in VRAM) | same |
 | Coming back from programs | environment variables | `RETURN.BAT` and `MAGPOS.DAT` files |
@@ -477,6 +477,16 @@ Project layout:
 | `system2/`, `system1/` | template system disks (not to be redistributed) |
 | `dist2/`, `dist1/` | build output |
 
+### Upgrading an old edition
+
+Editions written with the old Portuguese commands (`@TIT`, `@IMG`, `@COR TEXTO`, `@BOTÃO`, `@CÓDIGO` … `@FIM`, `@PASTA`, `@MARCADOR`...) are converted to the English commands with:
+
+```
+python3 tools/upgrade_commands.py MENU.TXT ARTIGOS/*.TXT
+```
+
+The file keeps its encoding. `--check` only shows how many lines would change. Lines inside code blocks are not touched.
+
 ### Converting a web page
 
 `tools/site2rev.py` turns a page (URL or saved `.html` file) into a magazine article. It writes the TXT and the already converted images, and prints the contents line:
@@ -497,11 +507,11 @@ Lines for MENU.TXT:
 
 | On the page | In the article |
 |---|---|
-| `<h1>`–`<h6>` | `@TIT` |
+| `<h1>`–`<h6>` | `@TITLE` |
 | paragraphs, `<div>`, `<br>` | paragraphs (blank line between them) |
 | `<ul>`, `<ol>` | `• item` or `1. item`; sublists with `-` |
-| `<pre>` | `@CÓDIGO` … `@FIM`, line by line, with the tabs |
-| `<img>`, `<picture>` | `@IMG NAMExxx.IMG`. Reads `src`, `srcset` and the lazy-loading attributes (`data-src`...). Skips icons, 1-pixel images and those Pillow cannot open (such as SVG). Puts transparent images on a white background and does not enlarge small ones. |
+| `<pre>` | `@CODE` … `@END`, line by line, with the tabs |
+| `<img>`, `<picture>` | `@IMAGE NAMExxx.IMG`. Reads `src`, `srcset` and the lazy-loading attributes (`data-src`...). Skips icons, 1-pixel images and those Pillow cannot open (such as SVG). Puts transparent images on a white background and does not enlarge small ones. |
 | `<table>` | one line per row: `a \| b \| c` |
 | `<blockquote>`, `<figcaption>` | paragraph (a quote goes between quotation marks) |
 
@@ -541,7 +551,7 @@ The `.IMG` format is: width (2 bytes) + height (2 bytes) + lines of `width/2` by
 python3 tools/simulator.py dist2/magazine2.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,RIGHT,c,ESC"
 ```
 
-Tested scenarios: 256 KB mapper, 128 KB mapper (32 KB cache, cover read from disk) and no mapper; links between articles (3 levels, ESC going back to the right page at each level, the header from the button and from `@HEADER`); the summary window changing with ↑ ↓; `@TEXT`; `@NUMBERS OFF`; the window hidden on items without `@SUMMARY` and kept above the footer; interruption of the pre-drawing; 1 and 2 columns; UTF-8 and Windows-1252 files; code blocks spanning pages; programs from the contents, by number and by TAB+ENTER; coming back to a page that starts inside a code block; magazine opened without `MAG.BAT`; articles, images and programs in folders (with `@PASTA`, direct paths, `\` and `..`), the same name in different folders and a folder that does not exist; navigation with the joystick only (contents, articles, buttons A and B, choosing a button with ↑ ↓); disks written on top of the MSX-DOS 2.44 and 1.03 disks; the interface in English, Portuguese and Spanish (`@LANG`), in both versions; the bookmark (`@MARCADOR`) in both versions: written when leaving an article, not written again when the page did not change, the next session going back to the same page (also page 7 of a 61 KB article read from disk, with ← recomputing the earlier pages), a bookmark for a file that is no longer in `MENU.TXT` (ignored) and a write-protected disk (the magazine keeps working and stops trying). The simulator reports every requested file that is not on the disk.
+Tested scenarios: 256 KB mapper, 128 KB mapper (32 KB cache, cover read from disk) and no mapper; links between articles (3 levels, ESC going back to the right page at each level, the header from the button and from `@HEADER`); the summary window changing with ↑ ↓; `@TEXT`; `@NUMBERS OFF`; the window hidden on items without `@SUMMARY` and kept above the footer; interruption of the pre-drawing; 1 and 2 columns; UTF-8 and Windows-1252 files; code blocks spanning pages; programs from the contents, by number and by TAB+ENTER; coming back to a page that starts inside a code block; magazine opened without `MAG.BAT`; articles, images and programs in folders (with `@FOLDER`, direct paths, `\` and `..`), the same name in different folders and a folder that does not exist; navigation with the joystick only (contents, articles, buttons A and B, choosing a button with ↑ ↓); disks written on top of the MSX-DOS 2.44 and 1.03 disks; the interface in English, Portuguese and Spanish (`@LANG`), in both versions; the bookmark (`@BOOKMARK`) in both versions: written when leaving an article, not written again when the page did not change, the next session going back to the same page (also page 7 of a 61 KB article read from disk, with ← recomputing the earlier pages), a bookmark for a file that is no longer in `MENU.TXT` (ignored) and a write-protected disk (the magazine keeps working and stops trying). The simulator reports every requested file that is not on the disk.
 
 For the DOS 1 version, use `--dos1`. The simulator then offers only the MSX-DOS 1 functions (FCB) and stops with an error if the program calls a DOS 2 function. It also plays the role of the DOS 1 `MAG.BAT`, with `RETURN.BAT` and `MAGPOS.DAT` written to the simulated disk. The VDP follows the ROM: with the C-BIOS MSX2 ROM it is a V9938, without YJK; with the MSX2+ one, a V9958. `--vram 64` simulates a computer with 64 KB of VRAM.
 

@@ -1,7 +1,7 @@
 @ Este artigo não está no índice: ele só abre pelos links dos outros.
 @ @HEADER troca o título da barra de cima (que viria do link).
 @HEADER Glossário — as siglas do MSX
-@TIT Glossário
+@TITLE Glossário
 ASCII — empresa japonesa que criou o padrão MSX junto com a Microsoft, em 1983.
 
 BIOS — rotinas na ROM que todo programa do MSX usa para falar com o hardware.
@@ -16,6 +16,6 @@ YJK — o jeito de codificar cor da SCREEN 12: brilho por ponto e cor compartilh
 
 Z80 — o processador do MSX, a 3,58 MHz.
 
-@TIT Mais
+@TITLE Mais
 O artigo sobre a edição mostra como criar links e resumos.
 @LINK EDICAO.TXT Como criar a sua própria edição

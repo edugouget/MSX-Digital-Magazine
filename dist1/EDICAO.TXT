@@ -1,52 +1,52 @@
-@TIT Como criar a sua própria edição
+@TITLE Como criar a sua própria edição
 Tudo o que a revista mostra está em arquivos comuns no disquete. A capa, o índice e o programa MAGAZINE.COM ficam juntos; os artigos, as imagens e os programas podem ficar em pastas. Para fazer uma nova edição, troque esses arquivos.
 
-@TIT 1. A capa: COVER.SCC
+@TITLE 1. A capa: COVER.SCC
 Uma imagem da SCREEN 12 (256 × 212). No PC, converta qualquer foto com:
 python3 png2sc12.py foto.jpg COVER.SCC
 O arquivo sai no formato BSAVE e também abre no BASIC com BLOAD"COVER.SCC",S. Se não houver capa no disco, a revista abre direto no índice.
 
-@TIT 2. O índice: MENU.TXT
-Uma linha por artigo: o nome do arquivo e, depois de um espaço, o título. A linha @TIT dá o nome da revista, que aparece no topo. Não há limite de artigos: quando a lista não cabe na tela, ela rola com as setas, de página em página, e o índice mostra quais itens estão aparecendo (por exemplo, 14-26 de 41).
+@TITLE 2. O índice: MENU.TXT
+Uma linha por artigo: o nome do arquivo e, depois de um espaço, o título. A linha @TITLE dá o nome da revista, que aparece no topo. Não há limite de artigos: quando a lista não cabe na tela, ela rola com as setas, de página em página, e o índice mostra quais itens estão aparecendo (por exemplo, 14-26 de 41).
 
 O índice também pode ter figuras e cores próprias:
-@@IMG MENU.IMG 288 44 — figura com o canto em x = 288, y = 44 (até 4 figuras).
-@@LISTA 16 38 266 — posição (x, y) e largura da lista, para ela não cobrir a figura.
-@@COR SELEÇÃO 1 6 — tinta e fundo de uma parte da tela. As partes são TEXTO, TÍTULO, CABEÇALHO, RODAPÉ, MENU, SELEÇÃO, ÍNDICE, AVISO, CÓDIGO, BOTÃO, SUMMARY e BORDA. As cores vão de 0 a 15.
-@@PALETA 9 0 0 2 — muda o tom da cor 9 (vermelho, verde e azul, de 0 a 7).
+@@IMAGE MENU.IMG 288 44 — figura com o canto em x = 288, y = 44 (até 4 figuras).
+@@LIST 16 38 266 — posição (x, y) e largura da lista, para ela não cobrir a figura.
+@@COLOR SELECTION 1 6 — tinta e fundo de uma parte da tela. As partes são TEXT, TITLE, HEADER, FOOTER, MENU, SELECTION, CONTENTS, WARNING, CODE, BUTTON, SUMMARY e BORDER. As cores vão de 0 a 15.
+@@PALETTE 9 0 0 2 — muda o tom da cor 9 (vermelho, verde e azul, de 0 a 7).
 @@TEXT 26 150 Texto — texto sem link em qualquer ponto da tela (até 5).
 @@SUMMARY texto — na linha abaixo de um artigo: o resumo que aparece numa janela quando a seta passa por ele. Várias linhas @@SUMMARY seguidas formam um resumo maior.
 @@WINDOW 288 158 216 40 — posição (x, y), largura e altura da janela dos resumos. Itens sem @@SUMMARY não mostram a janela.
 @@NUMBERS OFF — índice sem os números.
-Essas cores valem só para o menu. O MENU.TXT deste disquete traz um tema escuro pronto: é só tirar o ; da frente das linhas @COR.
+Essas cores valem só para o menu. O MENU.TXT deste disquete traz um tema escuro pronto: é só tirar o ; da frente das linhas @COLOR.
 
-Cada artigo pode ter as suas cores: escreva as linhas @COR e @PALETA no começo do arquivo, antes do texto e do primeiro @TIT. O que não for definido usa as cores padrão (um artigo não herda as cores do menu). Veja o artigo "A história do MSX", que tem um tema próprio.
+Cada artigo pode ter as suas cores: escreva as linhas @COLOR e @PALETTE no começo do arquivo, antes do texto e do primeiro @TITLE. O que não for definido usa as cores padrão (um artigo não herda as cores do menu). Veja o artigo "A história do MSX", que tem um tema próprio.
 
-@TIT 3. Os artigos
+@TITLE 3. Os artigos
 Arquivos .TXT em UTF-8 ou Windows-1252. Escreva cada parágrafo numa linha só (sem quebrar no meio) e deixe uma linha em branco entre os parágrafos. A revista faz a quebra de linhas sozinha, de acordo com a largura da coluna.
 
 Comandos, sempre no início da linha (para começar uma linha com @ de verdade, escreva @@):
-@@TIT texto — título em destaque.
-@@IMG ARQUIVO.IMG — imagem.
-@@COL — pula para a próxima coluna.
-@@PAG — pula para a próxima página.
-@@CÓDIGO e @FIM — tudo o que estiver entre os dois aparece como bloco de código, linha por linha, com os espaços e as tabulações.
-@@BOTÃO JOGO.COM Texto — botão que executa um programa do disquete.
+@@TITLE texto — título em destaque.
+@@IMAGE ARQUIVO.IMG — imagem.
+@@COLUMN — pula para a próxima coluna.
+@@PAGE — pula para a próxima página.
+@@CODE e @END — tudo o que estiver entre os dois aparece como bloco de código, linha por linha, com os espaços e as tabulações.
+@@BUTTON JOGO.COM Texto — botão que executa um programa do disquete.
 @@LINK OUTRO.TXT Texto — botão que abre outro artigo; ESC volta para a página do link. O artigo não precisa estar no índice.
-@@HEADER texto — no começo do artigo (junto com @@COR), troca o título da barra de cima.
+@@HEADER texto — no começo do artigo (junto com @@COLOR), troca o título da barra de cima.
 Qualquer outra linha que comece com @ é um comentário e não aparece.
 
 No índice, uma linha com um programa (.COM, .BAT ou .BAS) no lugar do artigo também o executa. Os programas abrem pelo MAG.BAT, que o disquete já traz: ele executa o programa e depois abre a revista de novo, na mesma página. Um programa em BASIC deve terminar com CALL SYSTEM("MAG") para voltar. O artigo "Programando o MSX em Assembly" mostra tudo isso funcionando.
 
-@TIT Pastas
-Para organizar o disquete, coloque os artigos em pastas. No MENU.TXT, a linha @PASTA ARTIGOS faz as linhas seguintes procurarem os arquivos na pasta ARTIGOS, até o próximo @PASTA; @PASTA sozinho volta para a pasta da revista. Também dá para escrever o caminho direto: HISTORIA/HISTORIA.TXT.
-Dentro do artigo, @IMG e @BOTÃO procuram na pasta do próprio artigo, então o TXT e as imagens dele podem mudar de pasta juntos. Uma \ no começo (\LOGO.IMG) parte da pasta da revista, e .. sobe uma pasta (..\PROGS\HELLO.COM). Este disquete usa as pastas ARTIGOS, HISTORIA e PROGS.
+@TITLE Pastas
+Para organizar o disquete, coloque os artigos em pastas. No MENU.TXT, a linha @FOLDER ARTIGOS faz as linhas seguintes procurarem os arquivos na pasta ARTIGOS, até o próximo @FOLDER; @FOLDER sozinho volta para a pasta da revista. Também dá para escrever o caminho direto: HISTORIA/HISTORIA.TXT.
+Dentro do artigo, @IMAGE e @BUTTON procuram na pasta do próprio artigo, então o TXT e as imagens dele podem mudar de pasta juntos. Uma \ no começo (\LOGO.IMG) parte da pasta da revista, e .. sobe uma pasta (..\PROGS\HELLO.COM). Este disquete usa as pastas ARTIGOS, HISTORIA e PROGS.
 
-@TIT 4. As imagens
+@TITLE 4. As imagens
 python3 png2img.py desenho.png DESENHO.IMG --width 240
 Use 240 pontos para caber numa coluna. Imagens mais largas aparecem cortadas no modo de 2 colunas e inteiras no modo de 1 coluna (até 492 pontos).
 
-@TIT 5. O disquete
+@TITLE 5. O disquete
 python3 mkdisk.py MAGAZINE.DSK MSXDOS2.SYS COMMAND2.COM MAGAZINE.COM COVER.SCC MENU.TXT ARTIGOS/*.TXT ARTIGOS/*.IMG
 Os arquivos dados com pasta (ARTIGOS/...) vão para essa pasta no disquete.
 O disquete gerado já vem com um AUTOEXEC.BAT que abre a revista assim que o MSX-DOS 2 carrega. Os arquivos MSXDOS2.SYS e COMMAND2.COM vêm do seu disquete do MSX-DOS 2.

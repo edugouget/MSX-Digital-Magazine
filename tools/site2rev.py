@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 site2rev.py - converts a web page (URL or .html file) into a magazine
-article: a TXT with @TIT, paragraphs, lists, code blocks and @IMG, plus
+article: a TXT with @TITLE, paragraphs, lists, code blocks and @IMAGE, plus
 the images already converted to .IMG (the 16 magazine colors).
 
 Usage:
@@ -24,11 +24,11 @@ with --folder, it uses the path FOLDER/NAME.TXT (DOS 2 version).
 For the DOS 1 version (no folders), do not use --folder.
 
 What is converted:
-    <h1>-<h4>            @TIT
+    <h1>-<h4>            @TITLE
     <p>, <div>, ...      paragraphs (separated by a blank line)
     <li>                 "• item"
-    <pre>                @CODIGO ... @FIM (line by line)
-    <img>, <picture>     @IMG NAMExxx.IMG (src, srcset, data-src...)
+    <pre>                @CODE ... @END (line by line)
+    <img>, <picture>     @IMAGE NAMExxx.IMG (src, srcset, data-src...)
     <table>              one line per row: "a | b | c"
     <blockquote>         paragraph in quotes
 Menus, headers, footers, scripts and forms of the page are ignored.
@@ -238,7 +238,7 @@ class HtmlConverter:
         if t:
             if self.output and self.output[-1] != "":
                 self.line("")
-            self.line("@TIT " + t[:80])
+            self.line("@TITLE " + t[:80])
 
     # --- images --------------------------------------------------
     def url_img(self, node):
@@ -296,7 +296,7 @@ class HtmlConverter:
         open(os.path.join(self.a.output, fname), "wb").write(img_bytes)
         print(f"  {fname}: {q.width}x{q.height}  <- {url[:80]}")
         self.close_par()
-        self.line("@IMG " + fname)
+        self.line("@IMAGE " + fname)
 
     # --- traversal -----------------------------------------------
     def visit(self, node):
@@ -415,15 +415,15 @@ class HtmlConverter:
         lines = t.replace("\r\n", "\n").replace("\r", "\n").strip("\n").split("\n")
         if not any(x.strip() for x in lines):
             return
-        self.line("@CÓDIGO")
+        self.line("@CODE")
         for x in lines[:MAX_CODE]:
             x = to_font(x.rstrip(), code=True)
-            if x.upper().startswith("@FIM"):
+            if x.upper().startswith("@END"):
                 x = " " + x                 # do not close the block too early
             self.line(x)
         if len(lines) > MAX_CODE:
             self.line(f"(... {len(lines) - MAX_CODE} more lines)")
-        self.line("@FIM")
+        self.line("@END")
         self.line("")
 
 
@@ -511,7 +511,7 @@ def convert_page(source, a, used_names):
     # merge repeated blank lines and cut at the size limit
     lines, previous = [], None
     for x in cv.output:
-        if x == "" and (previous == "" or previous is None or (previous or "").startswith("@TIT")):
+        if x == "" and (previous == "" or previous is None or (previous or "").startswith("@TITLE")):
             continue
         lines.append(x)
         previous = x
@@ -526,8 +526,8 @@ def convert_page(source, a, used_names):
             break
         txt.append(x)
         total += b
-    if txt and txt[-1] == "@CÓDIGO" or (txt.count("@CÓDIGO") > txt.count("@FIM")):
-        txt.append("@FIM")
+    if txt and txt[-1] == "@CODE" or (txt.count("@CODE") > txt.count("@END")):
+        txt.append("@END")
     fname = os.path.join(a.output, name + ".TXT")
     open(fname, "w", encoding="utf-8", newline="\r\n").write("\n".join(txt) + "\n")
     menu_title = to_font(title)[:60]

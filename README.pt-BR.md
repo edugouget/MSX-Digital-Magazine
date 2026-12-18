@@ -16,15 +16,15 @@ Há também uma **segunda montagem, para MSX2 com MSX-DOS 1, 64 KB de RAM e 128 
 * **Índice e artigos em SCREEN 7**: 512×212 pontos, a maior resolução do VDP. Cabem 2 colunas de 40 letras ou 1 coluna de 82.
 * **Índice navegável**: as setas ↑ ↓ escolhem o artigo e ENTER abre.
 * **Interface em inglês, português ou espanhol**: o padrão é inglês; `@LANG PT`, `@LANG EN` ou `@LANG ES` no `MENU.TXT` escolhe o idioma dos rodapés, da palavra "Contents/Índice" e dos avisos.
-* **Marcador de leitura**: com `@MARCADOR` no `MENU.TXT`, a revista lembra o artigo e a página onde o leitor parou, num arquivo no próprio disquete, e volta para lá na próxima vez em que for aberta.
+* **Marcador de leitura**: com `@BOOKMARK` no `MENU.TXT`, a revista lembra o artigo e a página onde o leitor parou, num arquivo no próprio disquete, e volta para lá na próxima vez em que for aberta.
 * **Joystick**: as setas e os botões A e B do joystick (porta 1 ou 2) fazem o mesmo que o teclado.
-* **Artigos em TXT**: o texto é quebrado em linhas sozinho e paginado. Os comandos `@TIT`, `@IMG`, `@COL` e `@PAG` dão títulos, imagens e quebras de coluna ou página.
-* **Blocos de código** (`@CÓDIGO` … `@FIM`) para artigos técnicos: as linhas aparecem como estão, com espaços e TABs, numa faixa de cor própria.
+* **Artigos em TXT**: o texto é quebrado em linhas sozinho e paginado. Os comandos `@TITLE`, `@IMAGE`, `@COLUMN` e `@PAGE` dão títulos, imagens e quebras de coluna ou página.
+* **Blocos de código** (`@CODE` … `@END`) para artigos técnicos: as linhas aparecem como estão, com espaços e TABs, numa faixa de cor própria.
 * **Programas externos**: uma entrada do índice ou um **botão** dentro do artigo abre um `.COM`, `.BAT` ou `.BAS` do disquete. Quando o programa termina, a revista volta ao mesmo lugar.
 * **Links entre artigos**: um botão `@LINK ARQUIVO.TXT texto` abre outro artigo; ESC volta para o artigo e a página de onde se veio. Os artigos ligados não precisam estar no índice.
 * **Cabeçalho por artigo**: `@HEADER texto` num artigo troca o título do índice na faixa superior.
 * **Extras opcionais no índice**: textos livres em qualquer lugar da tela (`@TEXT`), uma janela com o resumo do artigo selecionado (`@SUMMARY`, `@WINDOW`) e numeração que pode ser desligada (`@NUMBERS OFF`).
-* **Pastas (subdiretórios)**: artigos, imagens e programas podem ficar em pastas do disquete, com `@PASTA` no índice ou caminhos como `ARTIGOS/HISTORIA.TXT`.
+* **Pastas (subdiretórios)**: artigos, imagens e programas podem ficar em pastas do disquete, com `@FOLDER` no índice ou caminhos como `ARTIGOS/HISTORIA.TXT`.
 * **Imagens no meio do texto**, centralizadas na coluna. Se uma imagem não couber no espaço que sobra, passa para a coluna ou página seguinte.
 * **UTF-8**: os acentos do PC aparecem no MSX. O programa também aceita arquivos do Bloco de Notas antigo (Windows-1252/Latin-1), com detecção automática.
 * **Cache em três níveis** (veja abaixo).
@@ -83,9 +83,9 @@ No prompt do MSX-DOS 2, digite `MAG`, que executa o `MAG.BAT`. O disquete gerado
 A interface da revista (rodapés de ajuda, a palavra sobre a lista, "Pág./Page", "(fim)", os avisos e o nome padrão da revista) vem em **inglês**. Uma linha no `MENU.TXT` escolhe outro idioma:
 
 ```
-@LANG PT        ; português   (também aceita @IDIOMA PT, PORTUGUES)
+@LANG PT        ; português   (PT, PORTUGUESE)
 @LANG EN        ; inglês      (o padrão, sem @LANG)
-@LANG ES        ; espanhol    (ES, ESPANOL, SPANISH)
+@LANG ES        ; espanhol    (ES, SPANISH)
 ```
 
 | Texto | EN | PT | ES |
@@ -96,7 +96,7 @@ A interface da revista (rodapés de ajuda, a palavra sobre a lista, "Pág./Page"
 
 ![interface em inglês, português e espanhol](docs/11-idiomas.png)
 
-As mensagens que aparecem antes de o `MENU.TXT` ser lido (por exemplo "MAGAZINE requires an MSX2 or newer.", "MENU.TXT not found on the disk.") são sempre em inglês. Os comandos do `MENU.TXT` e dos artigos (`@TIT`, `@PASTA`, `@BOTÃO`, `@CÓDIGO`...) continuam os mesmos.
+As mensagens que aparecem antes de o `MENU.TXT` ser lido (por exemplo "MAGAZINE requires an MSX2 or newer.", "MENU.TXT not found on the disk.") são sempre em inglês. Os comandos do `MENU.TXT` e dos artigos (`@TITLE`, `@FOLDER`, `@BUTTON`, `@CODE`...) continuam os mesmos.
 
 Como funciona: os textos dos três idiomas ficam no fim do `MAGAZINE.COM`, depois da área de programa. Na partida, eles são copiados para uma área da VRAM fora da tela (página 1, 1F000h), porque a área de trabalho da revista ocupa esse lugar da RAM. Depois de ler o `MENU.TXT`, só o idioma escolhido volta para a RAM (cerca de 340 bytes: na página 1 na versão DOS 2, na página 3 na versão DOS 1).
 
@@ -105,7 +105,7 @@ Como funciona: os textos dos três idiomas ficam no fim do `MAGAZINE.COM`, depoi
 Com a linha abaixo no `MENU.TXT`, a revista guarda o artigo e a página da última leitura e volta para eles na próxima vez em que for aberta. As duas versões (DOS 2 e DOS 1) fazem isso.
 
 ```
-@MARCADOR       ; também aceita @BOOKMARK
+@BOOKMARK       ; também aceita @BOOKMARK
 ```
 
 * **Onde:** no arquivo `BOOKMARK.DAT`, ao lado do `MENU.TXT`. Cada revista tem o seu marcador, porque cada uma está no seu disquete (ou pasta).
@@ -115,7 +115,7 @@ Com a linha abaixo no `MENU.TXT`, a revista guarda o artigo e a página da últi
 * **Conteúdo:** uma linha de texto, como a do `MAGPOS`, mais o nome do artigo: `00001 00002 01931 00000 00002 HISTORIA.TXT` (artigo, página, posição da página no texto, bloco de código, colunas, arquivo). Se o `MENU.TXT` mudar e aquele item não for mais o mesmo arquivo, o marcador é ignorado e a revista começa pelo índice, como de costume. Para esquecer a posição, apague o `BOOKMARK.DAT`.
 * **Disquete protegido contra gravação (ou outro erro de gravação):** a revista não mostra erro e continua funcionando; só deixa de tentar gravar o marcador até ser aberta de novo. No DOS 2, ela define uma rotina de erro de disco (`64h`) que responde "abortar" só enquanto o marcador é gravado, e a rotina de abortar volta para o índice. No DOS 1, o vetor de erro de disco (`DISKVE`) faz o mesmo.
 
-Sem `@MARCADOR`, a revista nunca grava no disquete, a não ser os arquivos usados para executar programas.
+Sem `@BOOKMARK`, a revista nunca grava no disquete, a não ser os arquivos usados para executar programas.
 
 ## O disquete
 
@@ -146,10 +146,10 @@ Para o disquete dar boot direto no MSX-DOS 2, há três caminhos:
 
 ```
 ; linhas com ; são comentários
-@TIT MSX Revista Digital — Edição nº 1
-@IMG MENU.IMG 288 44
-@LISTA 16 38 266
-@COR SELEÇÃO 1 6
+@TITLE MSX Revista Digital — Edição nº 1
+@IMAGE MENU.IMG 288 44
+@LIST 16 38 266
+@COLOR SELECTION 1 6
 BEMVINDO.TXT  Bem-vindo à revista digital
 HISTORIA.TXT  A história do MSX
 ```
@@ -158,59 +158,59 @@ Comandos do `MENU.TXT`:
 
 | Comando | Efeito |
 |---|---|
-| `@TIT texto` | nome da revista no cabeçalho do índice |
-| `@IMG FOTO.IMG x y` | figura no menu, com o canto em (x, y). x vai de 0 a 511 e y de 0 a 211. Sem x, a figura fica encostada à direita; sem y, fica na altura da lista. Até 4 figuras. |
-| `@LISTA x y largura` | posição e largura da lista de artigos. O padrão é `30 38 452`. Estreite a lista para ela não cobrir as figuras, porque ela é desenhada por cima. |
-| `@COR ELEMENTO tinta fundo` | cores de uma parte da tela do **menu** (números da tabela abaixo; o fundo é opcional) |
-| `@PALETA cor R G B` | muda o tom de uma das 16 cores **no menu** (R, G e B de 0 a 7) |
+| `@TITLE texto` | nome da revista no cabeçalho do índice |
+| `@IMAGE FOTO.IMG x y` | figura no menu, com o canto em (x, y). x vai de 0 a 511 e y de 0 a 211. Sem x, a figura fica encostada à direita; sem y, fica na altura da lista. Até 4 figuras. |
+| `@LIST x y largura` | posição e largura da lista de artigos. O padrão é `30 38 452`. Estreite a lista para ela não cobrir as figuras, porque ela é desenhada por cima. |
+| `@COLOR ELEMENTO tinta fundo` | cores de uma parte da tela do **menu** (números da tabela abaixo; o fundo é opcional) |
+| `@PALETTE cor R G B` | muda o tom de uma das 16 cores **no menu** (R, G e B de 0 a 7) |
 | `@LANG PT` | idioma da interface: `EN` (padrão), `PT` ou `ES`. Veja [Idioma da interface](#idioma-da-interface). |
-| `@MARCADOR` | guarda a posição de leitura (`BOOKMARK.DAT`) e volta para ela na próxima vez. `@BOOKMARK` também vale. Veja [Marcador](#marcador-posição-de-leitura). |
-| `@TEXT x y texto` | texto livre na tela do índice, sem link, em (x, y). Até 5 textos de 60 letras; cores do elemento `TEXTO`. |
+| `@BOOKMARK` | guarda a posição de leitura (`BOOKMARK.DAT`) e volta para ela na próxima vez. Veja [Marcador](#marcador-posição-de-leitura). |
+| `@TEXT x y texto` | texto livre na tela do índice, sem link, em (x, y). Até 5 textos de 60 letras; cores do elemento `TEXT`. |
 | `@SUMMARY texto` | na(s) linha(s) **depois** de um item: resumo daquele artigo, mostrado numa janela enquanto o item está selecionado. Várias linhas `@SUMMARY` se juntam. Itens sem `@SUMMARY` não mostram a janela. |
 | `@WINDOW x y largura altura` | posição e tamanho da janela do resumo. O padrão é `288 156 212 40` (4 linhas de umas 34 letras). A janela sempre termina acima do rodapé: y vai até 182 e a altura é cortada para caber (no mínimo 16, uma linha). Cores do elemento `SUMMARY`. |
 | `@NUMBERS OFF` | tira os números da frente dos itens (`@NUMBERS ON` volta; `NO` e `0` também desligam). As teclas numéricas continuam abrindo os programas. |
-| `@PASTA NOME` | pasta dos artigos e programas das linhas seguintes, até o próximo `@PASTA`. `@PASTA` sozinho volta para a pasta da revista. Também aceita `@DIR`. Veja [Pastas](#pastas-subdiretórios). |
+| `@FOLDER NOME` | pasta dos artigos e programas das linhas seguintes, até o próximo `@FOLDER`. `@FOLDER` sozinho volta para a pasta da revista. Veja [Pastas](#pastas-subdiretórios). |
 
 ### Cores por artigo e menu
 
 Cada tela tem o seu próprio padrão de cores:
 
-* **Menu:** usa os `@COR` e `@PALETA` do `MENU.TXT`.
-* **Artigo:** usa os `@COR` e `@PALETA` escritos **no começo do próprio TXT**, antes do primeiro texto, `@TIT`, `@IMG`, `@COL` ou `@PAG`. Linhas em branco e comentários (`@ texto`) podem vir antes.
+* **Menu:** usa os `@COLOR` e `@PALETTE` do `MENU.TXT`.
+* **Artigo:** usa os `@COLOR` e `@PALETTE` escritos **no começo do próprio TXT**, antes do primeiro texto, `@TITLE`, `@IMAGE`, `@COLUMN` ou `@PAGE`. Linhas em branco e comentários (`@ texto`) podem vir antes.
 * **O que não foi definido** fica com as cores padrão da tabela abaixo. Um artigo **não** herda as cores do menu nem de outro artigo.
 
 A troca de paleta acontece no instante em que a página aparece. Ao voltar ao índice, a revista restaura as cores do menu.
 
 ```
 @ Cores só deste artigo
-@COR TEXTO      1 9
-@COR TÍTULO     9 12
-@COR CABEÇALHO  9 12
-@COR RODAPÉ    12 9
-@COR BORDA      9
-@PALETA 9 0 0 2
-@TIT A história do MSX
+@COLOR TEXT      1 9
+@COLOR TITLE     9 12
+@COLOR HEADER  9 12
+@COLOR FOOTER    12 9
+@COLOR BORDER      9
+@PALETTE 9 0 0 2
+@TITLE A história do MSX
 Em 1983, ...
 ```
 
 ![artigo com cores próprias](docs/6-artigo-tema.png)
 
-Elementos do `@COR` (pode escrever com ou sem acento):
+Elementos do `@COLOR` (pode escrever com ou sem acento):
 
 | Elemento | O que pinta | Padrão (tinta fundo) |
 |---|---|---|
-| `TEXTO` | texto dos artigos e fundo de todas as telas | 0 2 |
-| `TÍTULO` | faixas `@TIT` dentro dos artigos | 1 8 |
-| `CABEÇALHO` | faixa de cima | 1 6 |
-| `RODAPÉ` | faixa de baixo | 1 3 |
-| `MENU` | itens da lista | 9, fundo do TEXTO |
-| `SELEÇÃO` | item escolhido | 1 9 |
-| `ÍNDICE` | palavra "Índice" e o filete | 7, fundo do TEXTO |
-| `AVISO` | mensagens de arquivo não encontrado | 6, fundo do TEXTO |
-| `CÓDIGO` | blocos `@CÓDIGO` | 10 0 |
-| `BOTÃO` | botões `@BOTÃO` e `@LINK` | 1 10 |
+| `TEXT` | texto dos artigos e fundo de todas as telas | 0 2 |
+| `TITLE` | faixas `@TITLE` dentro dos artigos | 1 8 |
+| `HEADER` | faixa de cima | 1 6 |
+| `FOOTER` | faixa de baixo | 1 3 |
+| `MENU` | itens da lista | 9, fundo do TEXT |
+| `SELECTION` | item escolhido | 1 9 |
+| `CONTENTS` | palavra "Índice" e o filete | 7, fundo do TEXT |
+| `WARNING` | mensagens de arquivo não encontrado | 6, fundo do TEXT |
+| `CODE` | blocos `@CODE` | 10 0 |
+| `BUTTON` | botões `@BUTTON` e `@LINK` | 1 10 |
 | `SUMMARY` | janela do resumo no índice (moldura na cor da tinta) | 9 1 |
-| `BORDA` | borda da tela (só uma cor) | 0 |
+| `BORDER` | borda da tela (só uma cor) | 0 |
 
 As 16 cores da paleta:
 
@@ -224,53 +224,53 @@ As 16 cores da paleta:
 Exemplo de tema escuro para o menu (já está comentado no `MENU.TXT` de exemplo; no disquete de exemplo, o artigo "A história do MSX" tem um tema próprio):
 
 ```
-@COR TEXTO    1 9
-@COR MENU    12
-@COR SELEÇÃO  9 12
-@COR ÍNDICE  15
-@COR TÍTULO   9 15
-@COR BORDA    9
-@PALETA 9 0 0 2
+@COLOR TEXT    1 9
+@COLOR MENU    12
+@COLOR SELECTION  9 12
+@COLOR CONTENTS  15
+@COLOR TITLE   9 15
+@COLOR BORDER    9
+@PALETTE 9 0 0 2
 ```
 
 ![menu com tema escuro](docs/5-menu-tema.png)
 
-> As imagens `.IMG` usam a mesma paleta. Por isso, `@COR` não mexe nelas, mas `@PALETA` muda também as cores das figuras que usam aquela cor. Escolha uma cor pouco usada nas fotos ou converta as fotos pensando nisso.
+> As imagens `.IMG` usam a mesma paleta. Por isso, `@COLOR` não mexe nelas, mas `@PALETTE` muda também as cores das figuras que usam aquela cor. Escolha uma cor pouco usada nas fotos ou converta as fotos pensando nisso.
 
 Nos artigos, escreva cada parágrafo numa linha só e deixe uma linha em branco entre os parágrafos. Os comandos vão no início da linha:
 
 | Comando | Efeito |
 |---|---|
-| `@TIT texto` | título em destaque |
-| `@IMG FOTO.IMG` | insere a imagem |
-| `@COL` / `@PAG` | pula para a próxima coluna / página |
-| `@CÓDIGO` … `@FIM` | bloco de código (também `@CODIGO` ou `@CODE`) |
-| `@BOTÃO PROG.COM texto` | botão que executa o programa (também `@BOTAO` ou `@PROGRAMA`) |
+| `@TITLE texto` | título em destaque |
+| `@IMAGE FOTO.IMG` | insere a imagem |
+| `@COLUMN` / `@PAGE` | pula para a próxima coluna / página |
+| `@CODE` … `@END` | bloco de código |
+| `@BUTTON PROG.COM texto` | botão que executa o programa |
 | `@LINK OUTRO.TXT texto` | botão que abre outro artigo (veja [Links entre artigos](#links-entre-artigos)) |
 | `@HEADER texto` | texto da faixa superior deste artigo, no lugar do título do índice |
 | `@@texto` | mostra uma linha que começa com `@` |
 | `@qualquer coisa` | comentário, não aparece |
 
-Os comandos aceitam acento ou não (`@TÍTULO`, `@PÁGINA`, `@CÓDIGO`, `@BOTÃO`...).
+Os comandos são escritos em inglês, em maiúsculas ou minúsculas (`@TITLE`, `@title`).
 
 ### Blocos de código
 
 ```
-@CÓDIGO
+@CODE
 ; Imprime uma mensagem pelo MSX-DOS
 	org	0100h
 inicio:	ld	de,texto	; DE = mensagem
 	ld	c,09h		; _STROUT
 	call	0005h
 	ret
-@FIM
+@END
 ```
 
 * **Linhas:** cada linha do arquivo é uma linha na tela, sem juntar palavras. Os espaços ficam como estão e o TAB avança até a próxima posição múltipla de 4 letras.
 * **Linhas longas:** continuam na linha de baixo, cortadas na letra (40 letras em 2 colunas, 82 em 1 coluna).
-* **Comandos dentro do bloco:** não valem. `@TIT`, `@IMG` etc. aparecem como texto; só uma linha que começa com `@FIM` termina o bloco.
+* **Comandos dentro do bloco:** não valem. `@TITLE`, `@IMAGE` etc. aparecem como texto; só uma linha que começa com `@END` termina o bloco.
 * **Páginas:** o bloco pode atravessar colunas e páginas.
-* **Cores:** a faixa usa o elemento `CÓDIGO` do `@COR` (padrão: verde sobre preto).
+* **Cores:** a faixa usa o elemento `CODE` do `@COLOR` (padrão: verde sobre preto).
 
 ### Programas externos
 
@@ -281,11 +281,11 @@ HELLO.COM     Programa de exemplo (HELLO.COM)
 DEMO.BAS      Demonstração em BASIC
 ```
 
-**No artigo:** use um botão. Cada página aceita até 4 botões, numerados de 1 a 4 nessa página. Aperte o número, ou TAB para escolher e ENTER para executar. A cor do botão é o elemento `BOTÃO` do `@COR`; o botão escolhido usa a cor de `SELEÇÃO`. Sem texto, o botão mostra o nome do arquivo.
+**No artigo:** use um botão. Cada página aceita até 4 botões, numerados de 1 a 4 nessa página. Aperte o número, ou TAB para escolher e ENTER para executar. A cor do botão é o elemento `BUTTON` do `@COLOR`; o botão escolhido usa a cor de `SELECTION`. Sem texto, o botão mostra o nome do arquivo.
 
 ```
-@BOTÃO HELLO.COM Abrir o programa de exemplo
-@BOTÃO DEMO.BAS Demonstração em BASIC
+@BUTTON HELLO.COM Abrir o programa de exemplo
+@BUTTON DEMO.BAS Demonstração em BASIC
 ```
 
 ![bloco de código e botão](docs/7-codigo-botao.png) ![botão escolhido com TAB](docs/8-botao-escolhido.png)
@@ -318,7 +318,7 @@ Voltar da página N para uma página anterior pode levar alguns décimos de segu
 
 ![botões de link e o artigo ligado com o seu cabeçalho](docs/13-link.png)
 
-Todo botão cujo arquivo não é um programa (`.COM`, `.BAT`, `.BAS`) abre esse arquivo como artigo. `@LINK` é igual a `@BOTÃO`, só deixa a intenção mais clara:
+Todo botão cujo arquivo não é um programa (`.COM`, `.BAT`, `.BAS`) abre esse arquivo como artigo. `@LINK` é igual a `@BUTTON`, só deixa a intenção mais clara:
 
 ```
 @LINK SIGLAS.TXT Glossário: as siglas do MSX
@@ -330,7 +330,7 @@ Todo botão cujo arquivo não é um programa (`.COM`, `.BAT`, `.BAS`) abre esse 
 * O cabeçalho do artigo ligado é o texto do botão, a não ser que o artigo tenha o seu próprio `@HEADER`.
 * Os artigos ligados não precisam estar no `MENU.TXT`. No disquete de exemplo, o `SIGLAS.TXT` só é alcançado por link.
 * Os caminhos seguem as regras dos botões: relativos à pasta do artigo atual, `\` a partir da pasta da revista, `..` para a pasta de cima. A versão DOS 1 usa só o nome do arquivo.
-* O marcador (`@MARCADOR`) e a volta dos programas guardam o artigo aberto **pelo índice** e a página onde estava o primeiro link.
+* O marcador (`@BOOKMARK`) e a volta dos programas guardam o artigo aberto **pelo índice** e a página onde estava o primeiro link.
 
 ![índice com textos livres, janela de resumo e numeração](docs/12-menu-resumo.png)
 
@@ -352,28 +352,28 @@ HISTORIA.TXT  A história do MSX
 
 * A janela do resumo só aparece nos itens que têm `@SUMMARY`; nos outros, a área dela é limpa. O texto é quebrado para caber na janela; o que não couber é cortado. Não ponha a janela sobre uma figura: a área limpa apagaria aquele pedaço dela.
 * O resumo é lido do `MENU.TXT` (que está no cache) a cada troca de seleção: leva uns 0,08 s.
-* O `@TEXT` é desenhado depois da lista, então pode ficar ao lado ou abaixo dela. Cuidado com as figuras (`@IMG`) e com a janela: tudo é desenhado por cima das figuras.
+* O `@TEXT` é desenhado depois da lista, então pode ficar ao lado ou abaixo dela. Cuidado com as figuras (`@IMAGE`) e com a janela: tudo é desenhado por cima das figuras.
 
 ### Pastas (subdiretórios)
 
 Os artigos, as imagens e os programas podem ficar em pastas. Os caminhos usam `/` ou `\` (tanto faz):
 
 ```
-@PASTA ARTIGOS
+@FOLDER ARTIGOS
 BEMVINDO.TXT  Bem-vindo à revista digital      → ARTIGOS\BEMVINDO.TXT
 EDICAO.TXT    Como criar a sua própria edição  → ARTIGOS\EDICAO.TXT
-@PASTA
+@FOLDER
 HISTORIA/HISTORIA.TXT  A história do MSX       → HISTORIA\HISTORIA.TXT
-@PASTA PROGS
+@FOLDER PROGS
 HELLO.COM     Programa de exemplo              → PROGS\HELLO.COM
 ```
 
 Regras:
 
-* **No `MENU.TXT`**, os caminhos partem da pasta da revista ou da pasta do último `@PASTA`. O `@IMG` do menu sempre parte da pasta da revista.
-* **Dentro de um artigo**, `@IMG` e `@BOTÃO` partem **da pasta do artigo**. Assim, um artigo e as suas imagens podem ir juntos para qualquer pasta, sem mudar nada no TXT.
-* **`\` no começo** (`@IMG \LOGO.IMG`, `@BOTÃO \PROGS\HELLO.COM`) parte da pasta da revista.
-* **`..`** sobe uma pasta: no artigo `ARTIGOS\TECNICO.TXT`, `@BOTÃO ..\PROGS\HELLO.COM` abre `PROGS\HELLO.COM`.
+* **No `MENU.TXT`**, os caminhos partem da pasta da revista ou da pasta do último `@FOLDER`. O `@IMAGE` do menu sempre parte da pasta da revista.
+* **Dentro de um artigo**, `@IMAGE` e `@BUTTON` partem **da pasta do artigo**. Assim, um artigo e as suas imagens podem ir juntos para qualquer pasta, sem mudar nada no TXT.
+* **`\` no começo** (`@IMAGE \LOGO.IMG`, `@BUTTON \PROGS\HELLO.COM`) parte da pasta da revista.
+* **`..`** sobe uma pasta: no artigo `ARTIGOS\TECNICO.TXT`, `@BUTTON ..\PROGS\HELLO.COM` abre `PROGS\HELLO.COM`.
 * Os programas são executados com o caminho (`PROGS\HELLO.COM`, `BASIC PROGS\DEMO.BAS`), mas a pasta atual continua a da revista. Um `.BAS` que volta com `CALL SYSTEM("MAG")` continua funcionando.
 * Arquivos com o mesmo nome em pastas diferentes não se confundem, nem no cache.
 * **Limites:** até 11 pastas diferentes por edição, somando as do índice e as dos artigos; o caminho de uma pasta tem até 23 letras e um caminho escrito no TXT tem até 32; nomes no padrão 8.3 (até 8 letras, ponto e 3 letras). Um caminho que passe desses limites aparece como "não encontrado".
@@ -402,7 +402,7 @@ O `./build.sh` já gera as duas versões: `dist2/magazine2.dsk` (DOS 2) e `dist1
 |---|---|---|
 | Capa | `COVER.SCC` em SCREEN 12 (19.268 cores) | `COVER.SC8` em SCREEN 8 (256 cores, com pontilhado). Num MSX2+, usa a `COVER.SCC` se ela estiver no disquete. |
 | Arquivos | funções por *handle* do DOS 2 | FCB do DOS 1 (no máximo 3 abertos) |
-| Pastas | sim | **não**: tudo fica na raiz, com no máximo 112 arquivos. Os caminhos escritos nos TXT (`ARTIGOS/X.TXT`, `..\PROGS\HELLO.COM`, `@PASTA`) continuam aceitos: a versão DOS 1 usa só o nome do arquivo. Assim o mesmo `MENU.TXT` e os mesmos artigos servem para as duas versões. |
+| Pastas | sim | **não**: tudo fica na raiz, com no máximo 112 arquivos. Os caminhos escritos nos TXT (`ARTIGOS/X.TXT`, `..\PROGS\HELLO.COM`, `@FOLDER`) continuam aceitos: a versão DOS 1 usa só o nome do arquivo. Assim o mesmo `MENU.TXT` e os mesmos artigos servem para as duas versões. |
 | Cache de arquivos | até 192 KB na Memory Mapper | **30 KB** nas páginas 1 e 2 da RAM (8000h–BFFFh e 4000h–78E1h), que ficam livres na TPA; a janela do índice, o histórico de links e os textos do menu ficam em 78E2h–7FFFh. Cabem o índice e o artigo aberto com as imagens dele; a capa é lida do disco. |
 | Pré-desenho da página seguinte | igual (na VRAM) | igual |
 | Volta dos programas | variáveis de ambiente | arquivos `RETURN.BAT` e `MAGPOS.DAT` |
@@ -464,6 +464,16 @@ python3 tools/mkdisk.py --base system2/BASE.DSK magazine2.dsk MAGAZINE.COM COVER
 python3 tools/mkdisk.py --dos1 --base system1/BASE.DSK magazine1.dsk MAGAZINE.COM COVER.SC8 ...
 ```
 
+### Atualizar uma edição antiga
+
+Edições escritas com os comandos antigos em português (`@TIT`, `@IMG`, `@COR TEXTO`, `@BOTÃO`, `@CÓDIGO` … `@FIM`, `@PASTA`, `@MARCADOR`...) são convertidas para os comandos em inglês com:
+
+```
+python3 tools/upgrade_commands.py MENU.TXT ARTIGOS/*.TXT
+```
+
+O arquivo mantém a codificação. `--check` só mostra quantas linhas mudariam. As linhas dentro de blocos de código não são mexidas.
+
 ### Converter uma página da web
 
 `tools/site2rev.py` transforma uma página (URL ou arquivo `.html` salvo) num artigo da revista. Ele grava o TXT e as imagens já convertidas e gera a linha do índice:
@@ -484,11 +494,11 @@ Linhas para o MENU.TXT:
 
 | Na página | No artigo |
 |---|---|
-| `<h1>`–`<h6>` | `@TIT` |
+| `<h1>`–`<h6>` | `@TITLE` |
 | parágrafos, `<div>`, `<br>` | parágrafos (linha em branco entre eles) |
 | `<ul>`, `<ol>` | `• item` ou `1. item`; sublistas com `-` |
-| `<pre>` | `@CÓDIGO` … `@FIM`, linha por linha, com as tabulações |
-| `<img>`, `<picture>` | `@IMG NOMExxx.IMG`. Lê `src`, `srcset` e os atributos de carregamento tardio (`data-src`...). Pula ícones, imagens de 1 ponto e as que o Pillow não abre (como SVG). Põe as transparentes sobre fundo branco e não amplia as pequenas. |
+| `<pre>` | `@CODE` … `@END`, linha por linha, com as tabulações |
+| `<img>`, `<picture>` | `@IMAGE NOMExxx.IMG`. Lê `src`, `srcset` e os atributos de carregamento tardio (`data-src`...). Pula ícones, imagens de 1 ponto e as que o Pillow não abre (como SVG). Põe as transparentes sobre fundo branco e não amplia as pequenas. |
 | `<table>` | uma linha por fileira: `a \| b \| c` |
 | `<blockquote>`, `<figcaption>` | parágrafo (a citação vai entre aspas) |
 
@@ -528,7 +538,7 @@ O formato `.IMG` é: largura (2 bytes) + altura (2 bytes) + linhas de `largura/2
 python3 tools/simulator.py dist2/magazine2.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,RIGHT,c,ESC"
 ```
 
-Cenários testados: mapper de 256 KB, de 128 KB (cache de 32 KB, capa lida do disco) e sem mapper; links entre artigos (3 níveis, ESC voltando para a página certa em cada nível, cabeçalho vindo do botão e do `@HEADER`); a janela do resumo mudando com ↑ ↓; `@TEXT`; `@NUMBERS OFF`; a janela escondida nos itens sem `@SUMMARY` e mantida acima do rodapé; interrupção do pré-desenho; 1 e 2 colunas; arquivos UTF-8 e Windows-1252; blocos de código atravessando páginas; programas pelo índice, por número e por TAB+ENTER; volta numa página que começa dentro de um bloco de código; revista aberta sem o `MAG.BAT`; artigos, imagens e programas em pastas (com `@PASTA`, caminho direto, `\` e `..`), o mesmo nome em pastas diferentes e uma pasta que não existe; a navegação só com o joystick (índice, artigos, botões A e B, escolha de botão com ↑ ↓); disquetes gravados sobre o do MSX-DOS 2.44 e o do 1.03; a interface em inglês, português e espanhol (`@LANG`), nas duas versões; o marcador (`@MARCADOR`) nas duas versões: gravado ao sair do artigo, não regravado quando a página não mudou, a sessão seguinte voltando à mesma página (também a página 7 de um artigo de 61 KB lido do disco, com ← recalculando as páginas anteriores), um marcador de um arquivo que não está mais no `MENU.TXT` (ignorado) e um disquete protegido contra gravação (a revista continua e para de tentar). O simulador avisa cada arquivo pedido que não está no disco.
+Cenários testados: mapper de 256 KB, de 128 KB (cache de 32 KB, capa lida do disco) e sem mapper; links entre artigos (3 níveis, ESC voltando para a página certa em cada nível, cabeçalho vindo do botão e do `@HEADER`); a janela do resumo mudando com ↑ ↓; `@TEXT`; `@NUMBERS OFF`; a janela escondida nos itens sem `@SUMMARY` e mantida acima do rodapé; interrupção do pré-desenho; 1 e 2 colunas; arquivos UTF-8 e Windows-1252; blocos de código atravessando páginas; programas pelo índice, por número e por TAB+ENTER; volta numa página que começa dentro de um bloco de código; revista aberta sem o `MAG.BAT`; artigos, imagens e programas em pastas (com `@FOLDER`, caminho direto, `\` e `..`), o mesmo nome em pastas diferentes e uma pasta que não existe; a navegação só com o joystick (índice, artigos, botões A e B, escolha de botão com ↑ ↓); disquetes gravados sobre o do MSX-DOS 2.44 e o do 1.03; a interface em inglês, português e espanhol (`@LANG`), nas duas versões; o marcador (`@BOOKMARK`) nas duas versões: gravado ao sair do artigo, não regravado quando a página não mudou, a sessão seguinte voltando à mesma página (também a página 7 de um artigo de 61 KB lido do disco, com ← recalculando as páginas anteriores), um marcador de um arquivo que não está mais no `MENU.TXT` (ignorado) e um disquete protegido contra gravação (a revista continua e para de tentar). O simulador avisa cada arquivo pedido que não está no disco.
 
 Para a versão DOS 1, use `--dos1`. O simulador passa a oferecer só as funções do MSX-DOS 1 (FCB) e interrompe com erro se o programa chamar uma função do DOS 2. Ele também faz o papel do `MAG.BAT` do DOS 1, com o `RETURN.BAT` e o `MAGPOS.DAT` gravados no disquete simulado. O VDP segue a ROM: com a ROM de MSX2 do C-BIOS ele é um V9938, sem YJK; com a de MSX2+, um V9958. `--vram 64` simula um micro com 64 KB de VRAM.
 

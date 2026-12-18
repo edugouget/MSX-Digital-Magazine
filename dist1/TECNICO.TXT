@@ -1,10 +1,10 @@
 @ Artigo técnico: mostra blocos de código e botões de programa.
-@COR CÓDIGO 10 0
+@COLOR CODE 10 0
 
-@TIT Programando o MSX em Assembly
+@TITLE Programando o MSX em Assembly
 Artigos técnicos podem trazer programas inteiros. Um bloco de código mostra cada linha exatamente como está no arquivo, com os espaços e as tabulações, numa faixa de cor própria. Linhas longas demais continuam na linha de baixo.
 
-@CÓDIGO
+@CODE
 ; Imprime uma mensagem pelo MSX-DOS
 	org	0100h
 inicio:	ld	de,texto	; DE = mensagem
@@ -12,45 +12,45 @@ inicio:	ld	de,texto	; DE = mensagem
 	call	0005h
 	ret
 texto:	db	"Ola, MSX!$"
-@FIM
+@END
 
 O mesmo em BASIC, com uma linha bem comprida para ver a quebra:
 
-@CÓDIGO
+@CODE
 10 SCREEN 5:COLOR 15,1,1:CLS
 20 FOR I=0 TO 255 STEP 2:LINE (128,106)-(I,0),I\16+1:NEXT I
 30 A$=INPUT$(1)
-@FIM
+@END
 
-@TIT Programas no disquete
+@TITLE Programas no disquete
 Um botão abre um programa que está no disquete. Aperte o número do botão, ou TAB para escolher e ENTER para abrir. Quando o programa termina, a revista volta para esta mesma página.
 
-@BOTÃO ..\PROGS\HELLO.COM Abrir o programa de exemplo
-@BOTÃO \PROGS\DEMO.BAS Demonstração em BASIC
+@BUTTON ..\PROGS\HELLO.COM Abrir o programa de exemplo
+@BUTTON \PROGS\DEMO.BAS Demonstração em BASIC
 
-@TIT Escrevendo um artigo técnico
-Dentro de um bloco de código os comandos da revista não valem: o bloco só termina numa linha que começa com @FIM. Veja um trecho de artigo mostrado como código:
+@TITLE Escrevendo um artigo técnico
+Dentro de um bloco de código os comandos da revista não valem: o bloco só termina numa linha que começa com @END. Veja um trecho de artigo mostrado como código:
 
-@CÓDIGO
-@TIT Meu primeiro artigo
-@IMG FOTO.IMG
+@CODE
+@TITLE Meu primeiro artigo
+@IMAGE FOTO.IMG
 Texto do artigo...
-@FIM
+@END
 
 E o MAG.BAT, que abre os programas:
 
-@CÓDIGO
+@CODE
 SET MAGBAT=1
 SET MAGPROG=
 SET MAGRET=
 MAGAZINE
 %MAGPROG%
 %MAGRET%
-@FIM
+@END
 
 Bloco longo, para atravessar colunas e páginas:
 
-@CÓDIGO
+@CODE
 ; Copia BC bytes de HL para DE, de trás para a frente se preciso
 memmove:
 	ld	a,b
@@ -95,6 +95,6 @@ streq:	ld	a,(de)
 	inc	hl
 	inc	de
 	jr	streq
-@FIM
+@END
 
 Fim do artigo técnico.

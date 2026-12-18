@@ -1,25 +1,25 @@
-@ Cores só deste artigo (as linhas @COR e @PALETA vão antes do texto):
-@COR TEXTO      1 9
-@COR TÍTULO     9 12
-@COR CABEÇALHO  9 12
-@COR RODAPÉ    12 9
-@COR AVISO     13
-@COR BORDA      9
-@PALETA 9 0 0 2
-@TIT A história do MSX
+@ Cores só deste artigo (as linhas @COLOR e @PALETTE vão antes do texto):
+@COLOR TEXT      1 9
+@COLOR TITLE     9 12
+@COLOR HEADER  9 12
+@COLOR FOOTER    12 9
+@COLOR WARNING     13
+@COLOR BORDER      9
+@PALETTE 9 0 0 2
+@TITLE A história do MSX
 Em 1983, Kazuhiko Nishi, da ASCII Corporation, e a Microsoft anunciaram o MSX: um padrão de microcomputador doméstico que vários fabricantes poderiam produzir. A ideia era simples e ousada — um programa ou cartucho feito para um MSX funcionaria em qualquer outro, fosse ele da Sony, da Panasonic, da Philips ou da Yamaha.
 
 O MSX1 tinha um processador Z80 a 3,58 MHz, o processador de vídeo TMS9918 (16 cores, 256 × 192 pontos), o gerador de som AY-3-8910 e o MSX-BASIC na ROM.
 
-@IMG CORES.IMG
-@TIT MSX2 e o V9938
+@IMAGE CORES.IMG
+@TITLE MSX2 e o V9938
 Em 1985 veio o MSX2, com o VDP V9938 da Yamaha: 128 KB de memória de vídeo, paleta de 512 cores, 256 cores simultâneas na SCREEN 8 e a SCREEN 7, com 512 pontos na horizontal. Os comandos de hardware do VDP (cópia e preenchimento de blocos) deram fôlego aos jogos e aos programas gráficos.
 
-@TIT MSX2+ e o V9958
+@TITLE MSX2+ e o V9958
 Em 1988 chegou o MSX2+, com o V9958. As novidades foram a rolagem horizontal por hardware e os modos YJK, inspirados na TV a cores: na SCREEN 12 cada ponto tem seu próprio brilho, e a cor é compartilhada a cada 4 pontos. O resultado são 19.268 cores na tela — ideal para fotos, como a capa desta revista.
 
-@TIT O MSX no Brasil
+@TITLE O MSX no Brasil
 Por aqui o MSX chegou em 1985, com o Expert, da Gradiente, e o Hotbit, da Sharp. Os dois tinham caracteres acentuados próprios, diferentes dos modelos japoneses e europeus. Mais tarde vieram kits que transformavam esses micros em MSX2 e MSX2+, e uma comunidade ativa que existe até hoje, com encontros, cartuchos novos e revistas digitais como esta.
 
-@TIT turbo R
+@TITLE turbo R
 O último membro da família foi o MSX turbo R, de 1990, com o processador R800, muito mais rápido que o Z80. Ele manteve o V9958 e a compatibilidade com tudo o que veio antes.

@@ -31,10 +31,10 @@
 ;   *.IMG      16-color images in the magazine format (see tools/)
 ;
 ;  Commands inside articles (at the start of a line)
-;   @TIT text       title / highlighted subheading
-;   @IMG FILE.IMG   inserts an image in the middle of the text
-;   @COL            jumps to the next column
-;   @PAG            jumps to the next page
+;   @TITLE text       title / highlighted subheading
+;   @IMAGE FILE.IMG   inserts an image in the middle of the text
+;   @COLUMN            jumps to the next column
+;   @PAGE            jumps to the next page
 ;   @@text          line that starts with '@' (shows "@text")
 ;   @...            anything else starting with @ = comment
 ;=====================================================================
@@ -145,7 +145,7 @@ C_DRED  equ 7
 C_BLUE  equ 8
 C_NAVY  equ 9
 
-; ----- color elements (@COR in MENU.TXT): ink/background pair -----
+; ----- color elements (@COLOR in MENU.TXT): ink/background pair -----
 E_TEXT equ 0
 E_TITLE   equ 1
 E_HEAD   equ 2
@@ -154,8 +154,8 @@ E_MENU  equ 4
 E_SEL   equ 5
 E_INDEX   equ 6
 E_WARN equ 7
-E_CODE   equ 8                   ; code blocks (@CODIGO ... @FIM)
-E_BTN   equ 9                   ; program buttons (@BOTAO)
+E_CODE   equ 8                   ; code blocks (@CODE ... @END)
+E_BTN   equ 9                   ; program buttons (@BUTTON)
 E_SUM   equ 10                  ; summary window of the contents (@SUMMARY)
 NCOLEL  equ 11
 INHERIT   equ 0FFh                ; background = the same as TEXT
@@ -291,7 +291,7 @@ reopen: call scr7               ; button in an article: reopen the page
 bm_back:
         call menutheme
         jr menu
-bm_try: call bmload             ; bookmark (@MARCADOR): Carry + A = article
+bm_try: call bmload             ; bookmark (@BOOKMARK): Carry + A = article
         jr nc,cover
         ld (sel),a
         call ensvis
@@ -1201,7 +1201,7 @@ dm_1:   ; "Contents"
         ld hl,s_kb
         jp drawstr
 
-; texts without a link (@TEXT), in the TEXTO colors
+; texts without a link (@TEXT), in the TEXT colors
 drawmtxt:
         ld a,(nmtxt)
         or a
@@ -1566,7 +1566,7 @@ di_4:   ld hl,(lst_x)
 
 ;=====================================================================
 ;  READING MENU.TXT
-;  Format:  @TIT Name of the magazine
+;  Format:  @TITLE Name of the magazine
 ;            FILE.TXT Title of the article
 ;            ; comment
 ;=====================================================================
@@ -1691,9 +1691,6 @@ lm_dir: call readcmd
         ld de,s_pasta
         call streq
         jp z,lm_folder
-        ld de,s_dir
-        call streq
-        jp z,lm_folder
         ld de,s_summary
         call streq
         jp z,lm_sum
@@ -1704,13 +1701,7 @@ lm_dir: call readcmd
         ld de,s_tit
         call streq
         jp z,lm_title
-        ld de,s_titulo
-        call streq
-        jp z,lm_title
         ld de,s_img
-        call streq
-        jp z,lm_img
-        ld de,s_imagem
         call streq
         jp z,lm_img
         call iscolor
@@ -1730,16 +1721,10 @@ lm_dir: call readcmd
         ld de,s_numbers
         call streq
         jp z,lm_num
-        ld de,s_marcador
-        call streq
-        jp z,lm_bm
         ld de,s_bookmark
         call streq
         jp z,lm_bm
         ld de,s_lang
-        call streq
-        jr z,lm_lang
-        ld de,s_idioma
         call streq
         jp nz,lm_skip
 lm_lang:                        ; @LANG PT | EN | ES
@@ -1862,7 +1847,7 @@ mul64:  ld l,a
         add hl,de
         ret
 
-lm_bm:  ld a,1                  ; @MARCADOR: keeps the reading position
+lm_bm:  ld a,1                  ; @BOOKMARK: keeps the reading position
         ld (bmon),a
         jr lm_skip
 lm_title: ld hl,magtitle
@@ -1877,7 +1862,7 @@ lm_end: ld ix,tobj
         or a
         ret
 
-; @IMG FILE.IMG [x [y]]  - picture on the menu (x in dots, 0 to 511)
+; @IMAGE FILE.IMG [x [y]]  - picture on the menu (x in dots, 0 to 511)
 lm_img: ld a,(nmimg)
         cp MAXMIMG
         jp nc,lm_skip
@@ -1931,7 +1916,7 @@ li_y:   pop hl
         inc (hl)
         jp lm_skip
 
-;  @PASTA ARTIGOS   - folder for the next items (no name = the magazine's)
+;  @FOLDER ARTIGOS   - folder for the next items (no name = the magazine's)
 lm_folder: call readpath
         ld hl,wbuf
         ld a,(hl)
@@ -1964,15 +1949,12 @@ lm_color: call do_color
 lm_pal: call do_pal
         jp lm_line
 
-; Z if cmdbuf is COR or CORES
+; Z if cmdbuf is COLOR
 iscolor:  ld hl,cmdbuf
         ld de,s_cor
-        call streq
-        ret z
-        ld de,s_cores
         jp streq
 
-; @COR ELEMENT ink [background]   (colors 0 to 15)
+; @COLOR ELEMENT ink [background]   (colors 0 to 15)
 ;   recognizes the element by letters 2 to 4 (readcmd removes accents)
 do_color: call skipsp
         call readcmd
@@ -2022,14 +2004,14 @@ lc_ok:  ld a,b
         and 0Fh
         ld (hl),a
         jp dc_skip
-lc_brd: call readnum            ; BORDA color
+lc_brd: call readnum            ; BORDER color
         ld a,l
         jp c,dc_skip
         and 0Fh
         ld (border),a
         jp dc_skip
 
-; @PALETA color R G B   (color 0 to 15; R, G and B from 0 to 7)
+; @PALETTE color R G B   (color 0 to 15; R, G and B from 0 to 7)
 do_pal: call readnum
         jp c,dc_skip
         ld a,l
@@ -2072,7 +2054,7 @@ lp_x:   pop hl
 dc_skip:
         jp skipline
 
-; @LISTA x y width   - position of the article list (optional)
+; @LIST x y width   - position of the article list (optional)
 lm_list: call readnum
         jr c,ll_e
         ld (lst_x),hl
@@ -2300,7 +2282,7 @@ artent: ld (curent),hl          ; HL = entry (menu or link)
         add hl,de
         ld a,(hl)
         ld (odir),a
-        ld (artdir),a           ; @IMG and @BOTAO: relative to this folder
+        ld (artdir),a           ; @IMAGE and @BUTTON: relative to this folder
         pop hl
         push hl
         ld ix,tobj
@@ -2471,7 +2453,7 @@ ar_exit:
         call oclose
         jp bmsave
 
-; --- @LINK (or @BOTAO with an article): opens another article. The
+; --- @LINK (or @BUTTON with an article): opens another article. The
 ; open one goes to the history (frames) with its page; ESC in the new
 ; article comes back to it. HL = button entry.
 ar_link:
@@ -2783,8 +2765,8 @@ pcmptr: ld a,(pg)
         add hl,de
         ret
 
-; Article theme: starts from the default and applies the @COR/@PALETA at
-; the start of the file (before the first text, @TIT, @IMG, @COL or @PAG).
+; Article theme: starts from the default and applies the @COLOR/@PALETTE at
+; the start of the file (before the first text, @TITLE, @IMAGE, @COLUMN or @PAGE).
 arttheme:
         ld hl,themedef
         ld de,theme
@@ -2980,7 +2962,7 @@ herepos:                        ; page on screen -> respg, resoff, rescm
         ret
 
 ;---------------------------------------------------------------------
-;  BOOKMARK (@MARCADOR in MENU.TXT): BOOKMARK.DAT keeps the article
+;  BOOKMARK (@BOOKMARK in MENU.TXT): BOOKMARK.DAT keeps the article
 ;  and the page of the last reading, as MAGPOS plus the file name:
 ;      article page position code columns NAME
 ;  It is written when leaving an article (only if it changed) and
@@ -3633,37 +3615,19 @@ r_d0:   call ungetch
         ld de,s_img
         call streq
         jp z,d_img
-        ld de,s_imagem
-        call streq
-        jp z,d_img
         ld de,s_tit
-        call streq
-        jp z,d_title
-        ld de,s_titulo
         call streq
         jp z,d_title
         ld de,s_col
         call streq
         jp z,d_col
-        ld de,s_coluna
-        call streq
-        jp z,d_col
         ld de,s_pag
         call streq
         jp z,d_page
-        ld de,s_pagina
-        call streq
-        jp z,d_page
-        ld de,s_codigo
-        call streq
-        jp z,d_cod
         ld de,s_code
         call streq
         jp z,d_cod
         ld de,s_botao
-        call streq
-        jp z,d_btn
-        ld de,s_programa
         call streq
         jp z,d_btn
         ld de,s_link
@@ -3672,7 +3636,7 @@ r_d0:   call ungetch
         call skipline           ; unknown = comment
         jp r_loop
 
-; --- @CODIGO ... @FIM: lines as they are, without joining words ---
+; --- @CODE ... @END: lines as they are, without joining words ---
 d_cod:  call skipline
         ld a,1
         ld (codem),a
@@ -3690,7 +3654,7 @@ d_end:  call skipline
         xor a
         ld (codem),a
         call normcol
-        call titlebar           ; clear the band of the @FIM line
+        call titlebar           ; clear the band of the @END line
         ld a,2
         ld (lstart),a
         jp r_loop
@@ -3701,7 +3665,7 @@ r_code: call getch
         jp z,r_nl
         cp '@'
         jr nz,rk_ch
-        ld a,(lstart)           ; '@' at the start of the line: is it @FIM?
+        ld a,(lstart)           ; '@' at the start of the line: is it @END?
         cp 2
         ld a,'@'
         jr nz,rk_ch
@@ -3778,7 +3742,7 @@ rk_f1:  ld e,a
         ld (ctab),a
         jr rk_c2
 
-; --- @BOTAO PROGRAM.COM Button text ---
+; --- @BUTTON PROGRAM.COM Button text ---
 d_btn:  ld a,(artdir)
         call readfname
         call curpos
@@ -3875,7 +3839,7 @@ d_t1:   ld a,E_TITLE
         call titlebar
         jp r_loop
 
-; --- @IMG file ---
+; --- @IMAGE file ---
 d_img:  call lflush
         ld a,(artdir)
         call readfname
@@ -5432,7 +5396,7 @@ vdpinit:
         ld (RG9SAV),a
         ld c,9
         call wrvdp
-        ld a,(border)            ; border color (@COR BORDA)
+        ld a,(border)            ; border color (@COLOR BORDER)
         ld (RG7SAV),a
         ld c,7
         jp wrvdp
@@ -5948,24 +5912,17 @@ s_retmag:  db 13,10,"MAG",13,10,0
         endif
 fn_bookmark: db "BOOKMARK.DAT",0
 fn_menu:   db "MENU.TXT",0
-s_img:     db "IMG",0
-s_imagem:  db "IMAGEM",0
-s_tit:     db "TIT",0
-s_titulo:  db "TITULO",0
-s_col:     db "COL",0
-s_coluna:  db "COLUNA",0
-s_pag:     db "PAG",0
-s_pagina:  db "PAGINA",0
+s_img:     db "IMAGE",0
+s_tit:     db "TITLE",0
+s_col:     db "COLUMN",0
+s_pag:     db "PAGE",0
 
 s_noimg:   db "[? ",0
-s_cor:     db "COR",0
-s_cores:   db "CORES",0
-s_paleta:  db "PALETA",0
-s_codigo:  db "CODIGO",0
+s_cor:     db "COLOR",0
+s_paleta:  db "PALETTE",0
 s_code:    db "CODE",0
-s_fimcmd:  db "FIM",0
-s_botao:   db "BOTAO",0
-s_programa: db "PROGRAMA",0
+s_fimcmd:  db "END",0
+s_botao:   db "BUTTON",0
 s_com:     db "COM",0
 s_bat:     db "BAT",0
 s_bas:     db "BAS",0
@@ -5976,14 +5933,13 @@ s_magprog: db "MAGPROG",0
 s_magret: db "MAGRET",0
 s_magpos:  db "MAGPOS",0
 s_empty:   db 0
-s_pasta:   db "PASTA",0
-s_dir:     db "DIR",0
+s_pasta:   db "FOLDER",0
 s_inval:   db "?",0
 s_notpa:  db "Not enough memory (TPA too small)",13,10,"$"
-s_contentkw: db "TIT",0,"TITULO",0,"IMG",0,"IMAGEM",0,"COL",0,"COLUNA",0,"PAG",0,"PAGINA",0,0
-s_lista:   db "LISTA",0
-; @COR elements by letters 2 to 4 (in E_xxx order; BORDA last)
-s_elems:   db "EXT","ITU","ABE","ODA","ENU","ELE","NDI","VIS","ODI","OTA","UMM","ORD",0
+s_contentkw: db "TITLE",0,"IMAGE",0,"COLUMN",0,"PAGE",0,0
+s_lista:   db "LIST",0
+; @COLOR elements by letters 2 to 4 (in E_xxx order; BORDER last)
+s_elems:   db "EXT","ITL","EAD","OOT","ENU","ELE","ONT","ARN","ODE","UTT","UMM","ORD",0
 s_nomenu:  db "MENU.TXT not found on the disk.",0
 s_lang:    db "LANG",0
 s_link:    db "LINK",0
@@ -5992,9 +5948,7 @@ s_summary: db "SUMMARY",0
 s_window:  db "WINDOW",0
 s_text:    db "TEXT",0
 s_numbers: db "NUMBERS",0
-s_marcador: db "MARCADOR",0
 s_bookmark: db "BOOKMARK",0
-s_idioma:  db "IDIOMA",0
 
 
 ; accents (2 lines): 1 acute 2 grave 3 circumflex 4 tilde 5 diaeresis
@@ -6247,20 +6201,20 @@ cp1252: db 80h
 
 ; ----- variables with an initial value ------------------------------
 ; Active THEME: element colors (ink, background), border and palette.
-; The menu and each article have their own (@COR, @PALETA); without these
+; The menu and each article have their own (@COLOR, @PALETTE); without these
 ; commands the default theme below applies (copied to themedef at startup).
 theme:
 colors:
         db C_BLACK,C_PAPER      ; TEXT
-        db C_WHITE,C_BLUE       ; TITLE (@TIT in articles)
+        db C_WHITE,C_BLUE       ; TITLE (@TITLE in articles)
         db C_WHITE,C_RED        ; HEADER
         db C_WHITE,C_DGRAY      ; FOOTER
         db C_NAVY,INHERIT         ; MENU (list items)
         db C_WHITE,C_NAVY       ; SELECTION (chosen item)
         db C_DRED,INHERIT         ; INDEX (word "Contents" and rule)
         db C_RED,INHERIT          ; WARNING (file not found)
-        db 10,C_BLACK           ; CODE (@CODIGO ... @FIM)
-        db C_WHITE,10           ; BUTTON (@BOTAO, @LINK)
+        db 10,C_BLACK           ; CODE (@CODE ... @END)
+        db C_WHITE,10           ; BUTTON (@BUTTON, @LINK)
         db C_NAVY,C_WHITE       ; SUMMARY (window of @SUMMARY on the menu)
 k_paper   equ colors+1
 border:  db C_BLACK
@@ -6283,7 +6237,7 @@ palette:
         db 41h,2        ; 14 brown
         db 37h,5        ; 15 sky blue
 THEMESZ  equ $-theme                ; colors + border + palette
-lst_x:  dw 30                   ; list of articles (@LISTA)
+lst_x:  dw 30                   ; list of articles (@LIST)
 lst_y:  db ITEMY
 lst_w:  dw 452
 sw_x:   dw 288                  ; summary window (@WINDOW x y width height)
@@ -6498,7 +6452,7 @@ tbuf     equ iobj+O_SIZE                ; DOS 2: menutab lives in page 1
 ibuf     equ tbuf+512
         endif
 newpal   equ ibuf+IBUFSZ                ; 1 = apply the theme when shown
-codem    equ newpal+1                   ; 1 = inside @CODIGO
+codem    equ newpal+1                   ; 1 = inside @CODE
 ctab     equ codem+1                    ; pending spaces of a TAB
 btsel    equ ctab+1                     ; chosen button (FFh = none)
 btidx    equ btsel+1
@@ -6515,7 +6469,7 @@ lmwin    equ nvis+1                     ; 1 = reading only the window again
 eslot    equ lmwin+1
 odir     equ eslot+1                    ; folder of the file to open (oopen)
 artdir   equ odir+1                     ; folder of the open article
-folderdir equ artdir+1                   ; current @PASTA of MENU.TXT
+folderdir equ artdir+1                   ; current @FOLDER of MENU.TXT
 fdir     equ folderdir+1                 ; folder read by readfname
 ndir     equ fdir+1                     ; folders in the table
 msxver   equ ndir+1                     ; 1 = MSX2 (V9938), 2 = MSX2+
@@ -6563,13 +6517,13 @@ envbuf   equ bttab+2*MAXBTN*BTSZ        ; environment variables
 cdir     equ envbuf+80                  ; cache directory
 themedef  equ cdir+MAXCE*CE_SIZE         ; default theme
 thememenu  equ themedef+THEMESZ             ; menu theme
-magtitle equ thememenu+THEMESZ             ; magazine name (@TIT of the menu)
+magtitle equ thememenu+THEMESZ             ; magazine name (@TITLE of the menu)
 nmimg    equ magtitle+82                ; menu pictures
 mimp     equ nmimg+1
 mimgs    equ mimp+2
 dirtab   equ mimgs+MAXMIMG*MIMGSZ       ; folders (MAXDIR x DIRLEN)
 pathbuf  equ dirtab+MAXDIR*DIRLEN       ; full path for DOS
-bmon     equ pathbuf+64                 ; 1 = @MARCADOR: keep a bookmark
+bmon     equ pathbuf+64                 ; 1 = @BOOKMARK: keep a bookmark
 bmlast   equ bmon+1                     ; last BOOKMARK.DAT read/written
 hiend0   equ bmlast+48
         if V_DOS1
