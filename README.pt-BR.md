@@ -118,7 +118,7 @@ Sem `@MARCADOR`, a revista nunca grava no disquete, a não ser os arquivos usado
 
 | Arquivo | O que é |
 |---|---|
-| `MSXDOS2.SYS`, `COMMAND2.COM` | o sistema, vindo do disquete modelo `system/BASE.DSK` (MSX-DOS 2.44, da ASCII; não o redistribua), junto com `UTILS\`, `HELP\`, `REBOOT.BAT` etc. |
+| `MSXDOS2.SYS`, `COMMAND2.COM` | o sistema, vindo do disquete modelo `system2/BASE.DSK` (MSX-DOS 2.44, da ASCII; não o redistribua), junto com `UTILS\`, `HELP\`, `REBOOT.BAT` etc. |
 | `MAG.BAT` | abre a revista e os programas escolhidos nela (criado pelo `mkdisk.py`) |
 | `AUTOEXEC.BAT` | o do disquete modelo com a linha `MAG` acrescentada (ou só `MAG`, criado pelo `mkdisk.py`) |
 | `AUTOEXEC.BAS` | `CALL SYSTEM("MAG")`, para o caso de o micro iniciar no BASIC |
@@ -134,9 +134,9 @@ O `MAGAZINE.COM`, o `MENU.TXT`, a capa e o `MAG.BAT` ficam na pasta da revista (
 
 Para o disquete dar boot direto no MSX-DOS 2, há três caminhos:
 
-* **Mais simples:** num MSX ou emulador com MSX-DOS 2, formate um disco de 720 KB (`FORMAT`), copie `MSXDOS2.SYS` e `COMMAND2.COM`, e depois os arquivos de `dist/`.
-* **Gerar a imagem a partir do disquete do sistema (recomendado):** `system/BASE.DSK` é o disquete do MSX-DOS 2.44 e `system1/BASE.DSK` o do MSX-DOS 1.03. O `./build.sh` grava a revista sobre eles com `mkdisk.py --base`: o setor de boot, o sistema, o nome do volume, as pastas `UTILS` e `HELP` e os outros arquivos do disquete original continuam lá, com as datas originais. O sistema é gravado primeiro, nos mesmos clusters do original. O `AUTOEXEC.BAT` do MSX-DOS 2.44 é mantido e ganha a linha `MAG` antes do `reboot %1` final. O disco do DOS 1 não tem `AUTOEXEC.BAT`, então o `mkdisk.py` cria um. Use `--system-only` para levar só o sistema, o `AUTOEXEC.BAT` e o `REBOOT.BAT`, sem `UTILS` e `HELP`. Esses disquetes são da ASCII: use-os à vontade nas suas cópias, mas não os publique junto com a revista.
-* **Gerar a imagem com os arquivos soltos:** coloque em `system/` os arquivos `MSXDOS2.SYS` e `COMMAND2.COM`. Opcionalmente, coloque também `BOOT.DSK`, uma imagem de 720 KB formatada pelo próprio MSX-DOS 2, para copiar o setor de boot dela. Depois rode `./build.sh`.
+* **Mais simples:** num MSX ou emulador com MSX-DOS 2, formate um disco de 720 KB (`FORMAT`), copie `MSXDOS2.SYS` e `COMMAND2.COM`, e depois os arquivos de `dist2/`.
+* **Gerar a imagem a partir do disquete do sistema (recomendado):** `system2/BASE.DSK` é o disquete do MSX-DOS 2.44 e `system1/BASE.DSK` o do MSX-DOS 1.03. O `./build.sh` grava a revista sobre eles com `mkdisk.py --base`: o setor de boot, o sistema, o nome do volume, as pastas `UTILS` e `HELP` e os outros arquivos do disquete original continuam lá, com as datas originais. O sistema é gravado primeiro, nos mesmos clusters do original. O `AUTOEXEC.BAT` do MSX-DOS 2.44 é mantido e ganha a linha `MAG` antes do `reboot %1` final. O disco do DOS 1 não tem `AUTOEXEC.BAT`, então o `mkdisk.py` cria um. Use `--system-only` para levar só o sistema, o `AUTOEXEC.BAT` e o `REBOOT.BAT`, sem `UTILS` e `HELP`. Esses disquetes são da ASCII: use-os à vontade nas suas cópias, mas não os publique junto com a revista.
+* **Gerar a imagem com os arquivos soltos:** coloque em `system2/` os arquivos `MSXDOS2.SYS` e `COMMAND2.COM`. Opcionalmente, coloque também `BOOT.DSK`, uma imagem de 720 KB formatada pelo próprio MSX-DOS 2, para copiar o setor de boot dela. Depois rode `./build.sh`.
 * **No openMSX:** dá para usar uma pasta do PC como disco, com o MSX-DOS 2 na máquina.
 
 ## MENU.TXT e artigos
@@ -331,7 +331,7 @@ Regras:
 Para gerar o disquete com pastas, passe ao `mkdisk.py` os caminhos relativos, a partir de onde os arquivos estão no PC. As pastas são criadas no disquete:
 
 ```sh
-cd dist
+cd dist2
 python3 ../tools/mkdisk.py magazine2.dsk MAGAZINE.COM COVER.SCC MENU.TXT MENU.IMG \
         ARTIGOS/BEMVINDO.TXT ARTIGOS/MICRO.IMG HISTORIA/HISTORIA.TXT PROGS/HELLO.COM
 ```
@@ -346,7 +346,7 @@ Para MSX2 com VDP V9938, MSX-DOS 1, 64 KB de RAM e 128 KB de VRAM (por exemplo, 
 pasmo --equ DOS1=1 src/magazine.asm MAGAZINE.COM
 ```
 
-O `./build.sh` já gera as duas versões: `dist/magazine2.dsk` (DOS 2) e `dist1/magazine1.dsk` (DOS 1). O texto, as colunas, as imagens, os blocos de código, os botões, as cores e o índice com rolagem funcionam igual. As diferenças:
+O `./build.sh` já gera as duas versões: `dist2/magazine2.dsk` (DOS 2) e `dist1/magazine1.dsk` (DOS 1). O texto, as colunas, as imagens, os blocos de código, os botões, as cores e o índice com rolagem funcionam igual. As diferenças:
 
 | | Versão DOS 2 (MSX2+) | Versão DOS 1 (MSX2, 64 KB) |
 |---|---|---|
@@ -399,7 +399,7 @@ python3 tools/mkdisk.py --dos1 magazine1.dsk MSXDOS.SYS COMMAND.COM MAGAZINE.COM
 Requisitos: `pasmo` e Python 3 com `pillow` e `numpy`.
 
 ```sh
-./build.sh      # monta MAGAZINE.COM, converte a arte e gera dist/magazine2.dsk
+./build.sh      # monta MAGAZINE.COM, converte a arte e gera dist2/magazine2.dsk
 ```
 
 ```sh
@@ -410,7 +410,7 @@ python3 tools/png2img.py arte.png MENU.IMG --width 220            # figura do me
 python3 tools/mkdisk.py [--boot-from BOOT.DSK] magazine2.dsk MSXDOS2.SYS COMMAND2.COM \
         MAGAZINE.COM COVER.SCC MENU.TXT *.TXT *.IMG ARTIGOS/*.TXT PROGS/HELLO.COM   # cria MAG.BAT e AUTOEXEC
 # ou sobre o disquete do sistema (boot, sistema, UTILS, HELP; AUTOEXEC.BAT ganha MAG):
-python3 tools/mkdisk.py --base system/BASE.DSK magazine2.dsk MAGAZINE.COM COVER.SCC MENU.TXT ...
+python3 tools/mkdisk.py --base system2/BASE.DSK magazine2.dsk MAGAZINE.COM COVER.SCC MENU.TXT ...
 python3 tools/mkdisk.py --dos1 --base system1/BASE.DSK magazine1.dsk MAGAZINE.COM COVER.SC8 ...
 ```
 
@@ -419,8 +419,8 @@ python3 tools/mkdisk.py --dos1 --base system1/BASE.DSK magazine1.dsk MAGAZINE.CO
 `tools/site2rev.py` transforma uma página (URL ou arquivo `.html` salvo) num artigo da revista. Ele grava o TXT e as imagens já convertidas e gera a linha do índice:
 
 ```sh
-python3 tools/site2rev.py https://exemplo.com/artigo.html -o dist/ARTIGOS \
-        --menu dist/MENU.TXT --folder ARTIGOS
+python3 tools/site2rev.py https://exemplo.com/artigo.html -o dist2/ARTIGOS \
+        --menu dist2/MENU.TXT --folder ARTIGOS
 ```
 
 ```
@@ -475,7 +475,7 @@ O formato `.IMG` é: largura (2 bytes) + altura (2 bytes) + linhas de `largura/2
 `tools/simulator.py` enche a RAM com lixo aleatório, como numa máquina real, e interrompe com erro se a pilha estiver fora da página 3 em qualquer chamada ao DOS/BIOS ou com interrupções ligadas. Ele emula o Z80 e o essencial do VDP (2 páginas da SCREEN 7, YJK, HMMV, paleta), do BIOS (CALSLT/RDSLT), do MSX-DOS 2 e da Memory Mapper. Ele lê os arquivos de dentro do `.DSK`, salva um PNG a cada tecla e mostra o tempo de CPU e os bytes lidos do disco. Use `--mapper 0` para testar sem cache. Uma tecla terminada em `!` é apertada durante o pré-desenho, para testar a interrupção. O simulador também faz o papel do `MAG.BAT`: mostra o programa que seria executado e reabre a revista com as mesmas variáveis de ambiente. Com `--no-bat`, roda a revista sozinha. O joystick é simulado com `JUP`, `JDOWN`, `JLEFT`, `JRIGHT` (direções) e `JA`, `JB` (botões) na lista de teclas.
 
 ```sh
-python3 tools/simulator.py dist/magazine2.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,RIGHT,c,ESC"
+python3 tools/simulator.py dist2/magazine2.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,RIGHT,c,ESC"
 ```
 
 Cenários testados: mapper de 256 KB, de 128 KB (cache de 32 KB, capa lida do disco) e sem mapper; interrupção do pré-desenho; 1 e 2 colunas; arquivos UTF-8 e Windows-1252; blocos de código atravessando páginas; programas pelo índice, por número e por TAB+ENTER; volta numa página que começa dentro de um bloco de código; revista aberta sem o `MAG.BAT`; artigos, imagens e programas em pastas (com `@PASTA`, caminho direto, `\` e `..`), o mesmo nome em pastas diferentes e uma pasta que não existe; a navegação só com o joystick (índice, artigos, botões A e B, escolha de botão com ↑ ↓); disquetes gravados sobre o do MSX-DOS 2.44 e o do 1.03; a interface em inglês, português e espanhol (`@LANG`), nas duas versões; o marcador (`@MARCADOR`) nas duas versões: gravado ao sair do artigo, não regravado quando a página não mudou, a sessão seguinte voltando à mesma página (também a página 7 de um artigo de 61 KB lido do disco, com ← recalculando as páginas anteriores), um marcador de um arquivo que não está mais no `MENU.TXT` (ignorado) e um disquete protegido contra gravação (a revista continua e para de tentar). O simulador avisa cada arquivo pedido que não está no disco.
@@ -494,4 +494,4 @@ Cenários testados na versão DOS 1: MSX2 (V9938) com capa em SCREEN 8; MSX2+ co
 
 ## Licença
 
-O código-fonte, as ferramentas e a edição de exemplo estão sob a [Licença MIT](LICENSE). Os arquivos de sistema do MSX-DOS (`MSXDOS2.SYS`, `COMMAND2.COM`, `MSXDOS.SYS`, `COMMAND.COM`) e os disquetes-modelo de `system/` e `system1/` pertencem à ASCII e **não** fazem parte deste repositório nem desta licença.
+O código-fonte, as ferramentas e a edição de exemplo estão sob a [Licença MIT](LICENSE). Os arquivos de sistema do MSX-DOS (`MSXDOS2.SYS`, `COMMAND2.COM`, `MSXDOS.SYS`, `COMMAND.COM`) e os disquetes-modelo de `system2/` e `system1/` pertencem à ASCII e **não** fazem parte deste repositório nem desta licença.

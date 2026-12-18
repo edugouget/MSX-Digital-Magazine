@@ -1,0 +1,10 @@
+@TIT Teste de acentuação
+Este arquivo foi gravado no formato do Bloco de Notas antigo (Windows-1252), e não em UTF-8. A revista percebe sozinha e mostra os acentos do mesmo jeito.
+
+Maiúsculas: À Á Â Ã Ä Ç È É Ê Ë Ì Í Î Ï Ñ Ò Ó Ô Õ Ö Ù Ú Û Ü
+
+Minúsculas: à á â ã ä ç è é ê ë ì í î ï ñ ò ó ô õ ö ù ú û ü
+
+Símbolos: ª º ° « » ¿ ¡ “aspas” ‘simples’ — travessão… • € ©
+
+Ação, coração, pão, maçã, avó, avô, órgão, pinguim, você, João e Conceição.

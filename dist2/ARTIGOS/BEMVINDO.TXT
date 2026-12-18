@@ -1,0 +1,22 @@
+@TIT Bem-vindo à revista digital!
+Esta é uma revista feita para rodar num MSX2+ com MSX-DOS 2, direto de um disquete de 720 KB. A capa usa a SCREEN 12, com 19.268 cores, e os textos usam a SCREEN 7, a de maior resolução do VDP: 512 × 212 pontos.
+
+@IMG MICRO.IMG
+Os textos são arquivos TXT comuns, escritos no Windows, no Linux ou no próprio MSX. Eles podem estar em UTF-8 (o padrão atual) ou no antigo formato do Bloco de Notas (Windows-1252): o programa converte tudo para a fonte do MSX, com acentos, cedilha e til — coisa que o MSX nunca fez sozinho.
+
+@TIT Como navegar
+• Setas → ou ↓, ESPAÇO ou ENTER: próxima página.
+• Setas ← ou ↑: página anterior.
+• Tecla C: alterna entre 1 e 2 colunas.
+• ESC: volta ao índice. No índice, ESC volta à capa, e na capa ESC sai para o MSX-DOS.
+
+@TIT Imagens no meio do texto
+Basta escrever, numa linha sozinha, @IMG seguido do nome do arquivo. A imagem é centralizada na coluna e, se não couber no espaço que sobrou, passa para a próxima coluna ou página. Os arquivos .IMG são feitos no PC com a ferramenta png2img.py, que converte qualquer PNG ou JPG para as 16 cores da revista.
+
+@TIT Programas
+No índice, os itens marcados com » são programas: ENTER os executa. Dentro de um artigo, os botões verdes também abrem programas: aperte o número do botão, ou TAB para escolher e ENTER para abrir. Quando o programa termina, a revista volta para onde você estava.
+
+@TIT Páginas rápidas
+Enquanto você lê, a revista já desenha a próxima página escondida na memória de vídeo: ao apertar →, ela aparece na hora. Os textos e as imagens também ficam guardados na memória do micro depois da primeira leitura, então voltar páginas ou reabrir um artigo não precisa mais do disquete. O tamanho desse cache aparece no rodapé do índice.
+
+Boa leitura!

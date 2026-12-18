@@ -118,7 +118,7 @@ Without `@MARCADOR`, the magazine never writes to the disk except for the files 
 
 | File | What it is |
 |---|---|
-| `MSXDOS2.SYS`, `COMMAND2.COM` | the system, taken from the template disk `system/BASE.DSK` (MSX-DOS 2.44, by ASCII; do not redistribute it), together with `UTILS\`, `HELP\`, `REBOOT.BAT` etc. |
+| `MSXDOS2.SYS`, `COMMAND2.COM` | the system, taken from the template disk `system2/BASE.DSK` (MSX-DOS 2.44, by ASCII; do not redistribute it), together with `UTILS\`, `HELP\`, `REBOOT.BAT` etc. |
 | `MAG.BAT` | opens the magazine and the programs chosen in it (created by `mkdisk.py`) |
 | `AUTOEXEC.BAT` | the template disk's one with a `MAG` line added (or just `MAG`, created by `mkdisk.py`) |
 | `AUTOEXEC.BAS` | `CALL SYSTEM("MAG")`, in case the computer starts in BASIC |
@@ -134,9 +134,9 @@ Without `@MARCADOR`, the magazine never writes to the disk except for the files 
 
 To make the disk boot straight into MSX-DOS 2, there are several ways:
 
-* **Simplest:** on an MSX or emulator with MSX-DOS 2, format a 720 KB disk (`FORMAT`), copy `MSXDOS2.SYS` and `COMMAND2.COM`, and then the files from `dist/`.
-* **Build the image from the system disk (recommended):** `system/BASE.DSK` is the MSX-DOS 2.44 disk and `system1/BASE.DSK` the MSX-DOS 1.03 one. `./build.sh` writes the magazine on top of them with `mkdisk.py --base`: the boot sector, the system, the volume name, the `UTILS` and `HELP` folders and the other files of the original disk stay there, with their original dates. The system is written first, in the same clusters as the original. The MSX-DOS 2.44 `AUTOEXEC.BAT` is kept and gets a `MAG` line before the final `reboot %1`. The DOS 1 disk has no `AUTOEXEC.BAT`, so `mkdisk.py` creates one. Use `--system-only` to take only the system, `AUTOEXEC.BAT` and `REBOOT.BAT`, without `UTILS` and `HELP`. These disks belong to ASCII: use them freely on your own copies, but do not publish them with the magazine.
-* **Build the image from loose files:** put `MSXDOS2.SYS` and `COMMAND2.COM` in `system/`. Optionally also put `BOOT.DSK` there, a 720 KB image formatted by MSX-DOS 2 itself, to copy its boot sector. Then run `./build.sh`.
+* **Simplest:** on an MSX or emulator with MSX-DOS 2, format a 720 KB disk (`FORMAT`), copy `MSXDOS2.SYS` and `COMMAND2.COM`, and then the files from `dist2/`.
+* **Build the image from the system disk (recommended):** `system2/BASE.DSK` is the MSX-DOS 2.44 disk and `system1/BASE.DSK` the MSX-DOS 1.03 one. `./build.sh` writes the magazine on top of them with `mkdisk.py --base`: the boot sector, the system, the volume name, the `UTILS` and `HELP` folders and the other files of the original disk stay there, with their original dates. The system is written first, in the same clusters as the original. The MSX-DOS 2.44 `AUTOEXEC.BAT` is kept and gets a `MAG` line before the final `reboot %1`. The DOS 1 disk has no `AUTOEXEC.BAT`, so `mkdisk.py` creates one. Use `--system-only` to take only the system, `AUTOEXEC.BAT` and `REBOOT.BAT`, without `UTILS` and `HELP`. These disks belong to ASCII: use them freely on your own copies, but do not publish them with the magazine.
+* **Build the image from loose files:** put `MSXDOS2.SYS` and `COMMAND2.COM` in `system2/`. Optionally also put `BOOT.DSK` there, a 720 KB image formatted by MSX-DOS 2 itself, to copy its boot sector. Then run `./build.sh`.
 * **In openMSX:** you can use a PC folder as a disk, with MSX-DOS 2 on the machine.
 
 ## MENU.TXT and articles
@@ -334,7 +334,7 @@ Rules:
 To build the disk with folders, give `mkdisk.py` the relative paths, starting from where the files are on the PC. The folders are created on the disk:
 
 ```sh
-cd dist
+cd dist2
 python3 ../tools/mkdisk.py magazine2.dsk MAGAZINE.COM COVER.SCC MENU.TXT MENU.IMG \
         ARTIGOS/BEMVINDO.TXT ARTIGOS/MICRO.IMG HISTORIA/HISTORIA.TXT PROGS/HELLO.COM
 ```
@@ -349,7 +349,7 @@ For MSX2 with the V9938 VDP, MSX-DOS 1, 64 KB of RAM and 128 KB of VRAM (for exa
 pasmo --equ DOS1=1 src/magazine.asm MAGAZINE.COM
 ```
 
-`./build.sh` already builds both versions: `dist/magazine2.dsk` (DOS 2) and `dist1/magazine1.dsk` (DOS 1). Text, columns, images, code blocks, buttons, colors, languages and the scrolling contents work the same. The differences:
+`./build.sh` already builds both versions: `dist2/magazine2.dsk` (DOS 2) and `dist1/magazine1.dsk` (DOS 1). Text, columns, images, code blocks, buttons, colors, languages and the scrolling contents work the same. The differences:
 
 | | DOS 2 version (MSX2+) | DOS 1 version (MSX2, 64 KB) |
 |---|---|---|
@@ -402,7 +402,7 @@ python3 tools/mkdisk.py --dos1 magazine1.dsk MSXDOS.SYS COMMAND.COM MAGAZINE.COM
 Requirements: `pasmo` and Python 3 with `pillow` and `numpy`.
 
 ```sh
-./build.sh      # assembles MAGAZINE.COM, converts the art and builds dist/magazine2.dsk and dist1/magazine1.dsk
+./build.sh      # assembles MAGAZINE.COM, converts the art and builds dist2/magazine2.dsk and dist1/magazine1.dsk
 ```
 
 ```sh
@@ -413,7 +413,7 @@ python3 tools/png2img.py art.png MENU.IMG --width 220               # menu pictu
 python3 tools/mkdisk.py [--boot-from BOOT.DSK] magazine2.dsk MSXDOS2.SYS COMMAND2.COM \
         MAGAZINE.COM COVER.SCC MENU.TXT *.TXT *.IMG ARTIGOS/*.TXT PROGS/HELLO.COM   # creates MAG.BAT and AUTOEXEC
 # or on top of the system disk (boot, system, UTILS, HELP; AUTOEXEC.BAT gets MAG):
-python3 tools/mkdisk.py --base system/BASE.DSK magazine2.dsk MAGAZINE.COM COVER.SCC MENU.TXT ...
+python3 tools/mkdisk.py --base system2/BASE.DSK magazine2.dsk MAGAZINE.COM COVER.SCC MENU.TXT ...
 python3 tools/mkdisk.py --dos1 --base system1/BASE.DSK magazine1.dsk MAGAZINE.COM COVER.SC8 ...
 ```
 
@@ -424,16 +424,16 @@ Project layout:
 | `src/magazine.asm` | the program (both builds) |
 | `tools/` | `mkdisk.py`, `png2sc12.py`, `png2sc8.py`, `png2img.py`, `msxpal.py`, `site2rev.py`, `simulator.py` |
 | `example/` | the sample edition (`MENU.TXT`, `ARTIGOS/`, `HISTORIA/`, `PROGS/`) and its art sources in `example/art/` (`make_art.py`, `hello.asm`) |
-| `system/`, `system1/` | template system disks (not to be redistributed) |
-| `dist/`, `dist1/` | build output |
+| `system2/`, `system1/` | template system disks (not to be redistributed) |
+| `dist2/`, `dist1/` | build output |
 
 ### Converting a web page
 
 `tools/site2rev.py` turns a page (URL or saved `.html` file) into a magazine article. It writes the TXT and the already converted images, and prints the contents line:
 
 ```sh
-python3 tools/site2rev.py https://example.com/article.html -o dist/ARTIGOS \
-        --menu dist/MENU.TXT --folder ARTIGOS
+python3 tools/site2rev.py https://example.com/article.html -o dist2/ARTIGOS \
+        --menu dist2/MENU.TXT --folder ARTIGOS
 ```
 
 ```
@@ -488,7 +488,7 @@ The `.IMG` format is: width (2 bytes) + height (2 bytes) + lines of `width/2` by
 `tools/simulator.py` fills RAM with random garbage, like a real machine, and stops with an error if the stack is outside page 3 on any DOS/BIOS call or with interrupts enabled. It emulates the Z80 and the essentials of the VDP (2 SCREEN 7 pages, YJK, HMMV, palette), of the BIOS (CALSLT/RDSLT), of MSX-DOS 2 and of the Memory Mapper. It reads the files from inside the `.DSK`, saves a PNG at every key and shows the CPU time and the bytes read from disk. Use `--mapper 0` to test without a cache. A key ending in `!` is pressed during the pre-drawing, to test the interruption. The simulator also plays the role of `MAG.BAT`: it shows the program that would be run and reopens the magazine with the same environment variables. With `--no-bat`, it runs the magazine alone. The joystick is simulated with `JUP`, `JDOWN`, `JLEFT`, `JRIGHT` (directions) and `JA`, `JB` (buttons) in the key list.
 
 ```sh
-python3 tools/simulator.py dist/magazine2.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,RIGHT,c,ESC"
+python3 tools/simulator.py dist2/magazine2.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,RIGHT,c,ESC"
 ```
 
 Tested scenarios: 256 KB mapper, 128 KB mapper (32 KB cache, cover read from disk) and no mapper; interruption of the pre-drawing; 1 and 2 columns; UTF-8 and Windows-1252 files; code blocks spanning pages; programs from the contents, by number and by TAB+ENTER; coming back to a page that starts inside a code block; magazine opened without `MAG.BAT`; articles, images and programs in folders (with `@PASTA`, direct paths, `\` and `..`), the same name in different folders and a folder that does not exist; navigation with the joystick only (contents, articles, buttons A and B, choosing a button with ↑ ↓); disks written on top of the MSX-DOS 2.44 and 1.03 disks; the interface in English, Portuguese and Spanish (`@LANG`), in both versions; the bookmark (`@MARCADOR`) in both versions: written when leaving an article, not written again when the page did not change, the next session going back to the same page (also page 7 of a 61 KB article read from disk, with ← recomputing the earlier pages), a bookmark for a file that is no longer in `MENU.TXT` (ignored) and a write-protected disk (the magazine keeps working and stops trying). The simulator reports every requested file that is not on the disk.
@@ -507,4 +507,4 @@ Tested scenarios for the DOS 1 version: MSX2 (V9938) with the cover in SCREEN 8;
 
 ## License
 
-The source code, the tools and the sample edition are under the [MIT License](LICENSE). The MSX-DOS system files (`MSXDOS2.SYS`, `COMMAND2.COM`, `MSXDOS.SYS`, `COMMAND.COM`) and the template disks in `system/` and `system1/` belong to ASCII and are **not** included in this repository nor covered by this license.
+The source code, the tools and the sample edition are under the [MIT License](LICENSE). The MSX-DOS system files (`MSXDOS2.SYS`, `COMMAND2.COM`, `MSXDOS.SYS`, `COMMAND.COM`) and the template disks in `system2/` and `system1/` belong to ASCII and are **not** included in this repository nor covered by this license.

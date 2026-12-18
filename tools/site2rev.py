@@ -11,8 +11,8 @@ Usage:
             [--menu MENU.TXT] [--folder ARTIGOS] [--no-images] [--no-source]
 
 Examples:
-    python3 site2rev.py https://example.com/article.html -o dist/ARTIGOS \\
-            --menu dist/MENU.TXT --folder ARTIGOS
+    python3 site2rev.py https://example.com/article.html -o dist2/ARTIGOS \\
+            --menu dist2/MENU.TXT --folder ARTIGOS
     python3 site2rev.py saved_page.html --name MSXHIST
 
 For each page it writes:

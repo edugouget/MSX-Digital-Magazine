@@ -1,12 +1,12 @@
-# Build output (regenerate with ./build.sh)
-dist/
-dist1/
+# Disk images (they carry MSX-DOS, by ASCII) and archives
+*.dsk
+*.DSK
 *.zip
 # MSX-DOS template disks belong to ASCII: keep them local, do not publish
-system/*.DSK
-system/*.dsk
-system/*.SYS
-system/*.COM
+system2/*.DSK
+system2/*.dsk
+system2/*.SYS
+system2/*.COM
 system1/*.DSK
 system1/*.dsk
 system1/*.SYS
