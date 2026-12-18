@@ -21,6 +21,9 @@ There is also a **second build, for MSX2 with MSX-DOS 1, 64 KB of RAM and 128 KB
 * **Articles in TXT**: the text is wrapped and paginated automatically. The `@TIT`, `@IMG`, `@COL` and `@PAG` commands give titles, images and column or page breaks.
 * **Code blocks** (`@CÓDIGO` … `@FIM`) for technical articles: lines show as they are, with spaces and TABs, on a band of their own color.
 * **External programs**: a contents entry or a **button** inside an article opens a `.COM`, `.BAT` or `.BAS` from the disk. When the program ends, the magazine comes back to the same place.
+* **Links between articles**: a `@LINK FILE.TXT text` button opens another article; ESC goes back to the article and the page you came from. Linked articles do not need to be in the contents.
+* **Header per article**: `@CABEÇALHO text` in an article replaces the contents title on the top band.
+* **Optional extras on the contents**: free texts anywhere on the screen (`@TEXTO`), a window with a summary of the selected article (`@RESUMO`, `@JANELA`) and numbering that can be turned off (`@NUMERAR NÃO`).
 * **Folders (subdirectories)**: articles, images and programs can be in folders on the disk, with `@PASTA` in the contents or paths such as `ARTIGOS/HISTORIA.TXT`.
 * **Images in the middle of the text**, centered in the column. If an image does not fit in the space left, it moves to the next column or page.
 * **UTF-8**: accents typed on the PC show up on the MSX. The program also accepts files from old Notepad (Windows-1252/Latin-1), detected automatically.
@@ -56,9 +59,9 @@ Measured in the simulator (Z80 CPU time at 3.58 MHz; the time of a real disk dep
 | Article | → ↓ SPACE ENTER | next page |
 | Article | ← ↑ | previous page |
 | Article | C | toggles between 1 and 2 columns |
-| Article | 1 to 4 | runs the button with that number |
+| Article | 1 to 4 | runs the button (or follows the link) with that number |
 | Article | TAB, then ENTER | chooses a button and runs it |
-| Article | ESC | back to the contents |
+| Article | ESC | back to the contents (or to the previous article, after a link) |
 
 **Joystick** (port 1 or 2; the keyboard still works at the same time):
 
@@ -165,6 +168,10 @@ Each item line is `FILE.TXT  Title shown in the contents`. The sample edition is
 | `@PALETA color R G B` | changes the shade of one of the 16 colors **on the menu** (R, G and B from 0 to 7) |
 | `@LANG PT` | interface language: `EN` (default), `PT` or `ES`. See [Interface language](#interface-language). |
 | `@MARCADOR` | keeps the reading position (`BOOKMARK.DAT`) and goes back to it the next time. `@BOOKMARK` also works. See [Bookmark](#bookmark-reading-position). |
+| `@TEXTO x y text` | free text on the contents screen, with no link, at (x, y). Up to 5 texts of 60 letters; colors of the `TEXTO` element. `@TEXT` also works. |
+| `@RESUMO text` | on the line(s) **after** an item: summary of that article, shown in a window while the item is selected. Several `@RESUMO` lines are joined. `@SUMMARY` also works. Items without `@RESUMO` show an empty window. |
+| `@JANELA x y width height` | position and size of the summary window. The default is `288 156 212 40` (4 lines of about 34 letters). `@WINDOW` also works. Colors of the `RESUMO` element. |
+| `@NUMERAR NÃO` | turns off the numbers in front of the items (`@NUMERAR SIM` turns them back on). `@NUMBERS OFF` also works. The number keys still open the programs. |
 | `@PASTA NAME` | folder of the articles and programs on the following lines, up to the next `@PASTA`. `@PASTA` alone goes back to the magazine folder. `@DIR` also works. See [Folders](#folders-subdirectories). |
 
 ### Colors per article and menu
@@ -204,7 +211,8 @@ Em 1983, ...
 | `ÍNDICE` (contents) | the word "Contents" and the rule | 7, TEXTO background |
 | `AVISO` (warning) | file not found messages | 6, TEXTO background |
 | `CÓDIGO` (code) | `@CÓDIGO` blocks | 10 0 |
-| `BOTÃO` (button) | `@BOTÃO` buttons | 1 10 |
+| `BOTÃO` (button) | `@BOTÃO` and `@LINK` buttons | 1 10 |
+| `RESUMO` (summary) | summary window of the contents (frame in the ink color) | 9 1 |
 | `BORDA` (border) | screen border (one color only) | 0 |
 
 The 16 palette colors:
@@ -241,6 +249,8 @@ In articles, write each paragraph on a single line and leave a blank line betwee
 | `@COL` / `@PAG` | jumps to the next column / page |
 | `@CÓDIGO` … `@FIM` | code block (also `@CODIGO` or `@CODE`) |
 | `@BOTÃO PROG.COM text` | button that runs the program (also `@BOTAO` or `@PROGRAMA`) |
+| `@LINK OTHER.TXT text` | button that opens another article (see [Links between articles](#links-between-articles)) |
+| `@CABEÇALHO text` | text of the top band of this article, in place of the title from the contents (also `@CABECALHO` or `@HEADER`) |
 | `@@text` | shows a line that starts with `@` |
 | `@anything else` | comment, not shown |
 
@@ -307,6 +317,46 @@ Program types:
 
 Going back from page N to an earlier page can take a few tenths of a second per page. When coming back from a program, the magazine only knows the position of the current page, and the earlier ones are recomputed the first time.
 
+### Links between articles
+
+![link buttons and the linked article with its own header](docs/13-link.png)
+
+Any button whose file is not a program (`.COM`, `.BAT`, `.BAS`) opens that file as an article. `@LINK` is the same as `@BOTÃO`, it only makes the intent clearer:
+
+```
+@LINK SIGLAS.TXT Glossary: the MSX acronyms
+@LINK \HISTORIA\HISTORIA.TXT The history of MSX
+```
+
+* Choose the link like any other button: by its number, or with TAB and ENTER (↑ ↓ and A with the joystick).
+* **ESC goes back** to the article and the page where the link was. Links can be chained up to **4 levels** deep; past that, the link is ignored.
+* The header of the linked article is the text of the button, unless the article has its own `@CABEÇALHO`.
+* Linked articles do not need to be in `MENU.TXT`. On the sample disk, `SIGLAS.TXT` is only reached through a link.
+* Paths follow the same rules as buttons: relative to the folder of the current article, `\` from the magazine folder, `..` for the folder above. The DOS 1 version only uses the file name.
+* The bookmark (`@MARCADOR`) and the return from programs remember the article that was opened **from the contents** and the page where the first link was.
+
+![contents with free texts, summary window and numbering](docs/12-menu-resumo.png)
+
+### Contents extras: texts, summary and numbering
+
+All optional, in `MENU.TXT`:
+
+```
+@TEXTO 26 150 Use the arrows to go through the articles
+@TEXTO 26 162 and see a summary of each one.
+@JANELA 288 158 216 40
+;@NUMERAR NÃO
+BEMVINDO.TXT  Welcome to the digital magazine
+@RESUMO How to navigate, images, programs and
+@RESUMO links that lead from one article to another.
+HISTORIA.TXT  The history of MSX
+@RESUMO From the Japanese standard of 1983 to the MSX2+.
+```
+
+* The summary window only appears if at least one item has `@RESUMO`. The text is wrapped to fit the window; what does not fit is cut.
+* The summary is read from `MENU.TXT` (which is in the cache) each time the selection changes: it takes about 0.08 s.
+* `@TEXTO` is drawn after the list, so it may sit next to it or under it. Mind the pictures (`@IMG`) and the window: everything is drawn on top of the pictures.
+
 ### Folders (subdirectories)
 
 Articles, images and programs can be in folders. Paths use `/` or `\` (either one):
@@ -356,7 +406,7 @@ pasmo --equ DOS1=1 src/magazine.asm MAGAZINE.COM
 | Cover | `COVER.SCC` in SCREEN 12 (19,268 colors) | `COVER.SC8` in SCREEN 8 (256 colors, dithered). On an MSX2+, it uses `COVER.SCC` if it is on the disk. |
 | Files | DOS 2 *handle* functions | DOS 1 FCBs (at most 3 open) |
 | Folders | yes | **no**: everything is in the root, with at most 112 files. Paths written in the TXT files (`ARTIGOS/X.TXT`, `..\PROGS\HELLO.COM`, `@PASTA`) are still accepted: the DOS 1 version only uses the file name. So the same `MENU.TXT` and articles work for both versions. |
-| File cache | up to 192 KB in the Memory Mapper | **32 KB** in RAM pages 1 and 2 (4000h–BFFFh), which are free in the TPA. The contents and the open article with its images fit; the cover is read from disk. |
+| File cache | up to 192 KB in the Memory Mapper | **30 KB** in RAM pages 1 and 2 (8000h–BFFFh and 4000h–78E1h), which are free in the TPA; the contents window, the link history and the menu texts sit at 78E2h–7FFFh. The contents and the open article with its images fit; the cover is read from disk. |
 | Pre-drawing of the next page | same (in VRAM) | same |
 | Coming back from programs | environment variables | `RETURN.BAT` and `MAGPOS.DAT` files |
 | System | `MSXDOS2.SYS`, `COMMAND2.COM` | `MSXDOS.SYS`, `COMMAND.COM` (also by ASCII; taken from the template disk `system1/BASE.DSK`, or put them in `system1/`) |
@@ -471,7 +521,7 @@ The `.IMG` format is: width (2 bytes) + height (2 bytes) + lines of `width/2` by
 
 ## Technical details
 
-* **.COM loaded at 0100h.** Code and work areas stay below 4000h (0100h–3CD6h in the DOS 2 version). Some tables live in page 3, between C000h and C7A0h: page positions, buttons, environment variables, cache directory, themes, magazine name, menu pictures, the folder table and the last bookmark. The assembler refuses the program if the low area goes past 4000h. At startup, if the TPA (the stack) does not go beyond C9A0h, the magazine prints "Not enough memory" and quits. In the DOS 2 version, the texts of the chosen language sit at 4000h–4153h and the contents window (13 items) at 4154h–4563h: only the magazine itself reads them, never during a DOS call (paths go to DOS through a buffer in page 3), so page 1 is fine.
+* **.COM loaded at 0100h.** Code and work areas stay below 4000h (0100h–33D6h in the DOS 2 version, 0100h–3FD8h in the DOS 1 version). Some tables live in page 3, between C000h and C7A0h: page positions, buttons, environment variables, cache directory, themes, magazine name, menu pictures, the folder table and the last bookmark. The assembler refuses the program if the low area goes past 4000h. At startup, if the TPA (the stack) does not go beyond C9A0h, the magazine prints "Not enough memory" and quits. In the DOS 2 version, the texts of the chosen language sit at 4000h–4153h the contents window (13 items) at 4154h–4563h, followed by the link history (4 levels), the article header and the menu texts up to 4871h, and the font at 4900h: only the magazine itself reads them, never during a DOS call (paths go to DOS through a buffer in page 3), so page 1 is fine.
 * **Memory map:** page 1 (4000h–7FFFh) is taken by the disk ROM and the DOS 2 kernel during interrupts (H.TIMI), BDOS and EXTBIO. Page 2 (8000h–BFFFh) is the cache window. That is why the **stack stays where MSX-DOS puts it, at the top of the TPA (page 3)**. If the TPA ends below C000h, the cache is turned off.
 * **BIOS:** called through `CALSLT` (EXPTBL, and EXBRSA for the SUB-ROM). The ROM font is read with `RDSLT`. The joystick is read with `GTSTCK`/`GTTRIG`.
 * **Files:** use the MSX-DOS 2 *handle* functions (`43h` open, `48h` read, `4Ah` seek, `45h` close). External programs use environment variables (`6Bh` get, `6Ch` set). The bookmark is written with `44h` create and `49h` write. The program sets an abort routine (`63h`) to restore the screen, and a disk error routine (`64h`) for the bookmark.
@@ -481,7 +531,7 @@ The `.IMG` format is: width (2 bytes) + height (2 bytes) + lines of `width/2` by
 
   ![contents with 41 items](docs/9-indice-longo.png)
 * **Folders:** each file keeps a folder number (0 = magazine folder). The folder table has 12 slots of 24 bytes in page 3. The full path, such as `HISTORIA\CORES.IMG`, is built when the file is opened. The cache compares the name and the folder number.
-* **Limits:** articles of at most 64 KB; 24 files in the cache; 11 folders; images of up to 184 lines per column; 4 buttons per page.
+* **Limits:** articles of at most 64 KB; 24 files in the cache; 11 folders; images of up to 184 lines per column; 4 buttons per page; 4 levels of links; 5 texts on the contents.
 
 ## Tests
 
@@ -491,7 +541,7 @@ The `.IMG` format is: width (2 bytes) + height (2 bytes) + lines of `width/2` by
 python3 tools/simulator.py dist2/magazine2.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,RIGHT,c,ESC"
 ```
 
-Tested scenarios: 256 KB mapper, 128 KB mapper (32 KB cache, cover read from disk) and no mapper; interruption of the pre-drawing; 1 and 2 columns; UTF-8 and Windows-1252 files; code blocks spanning pages; programs from the contents, by number and by TAB+ENTER; coming back to a page that starts inside a code block; magazine opened without `MAG.BAT`; articles, images and programs in folders (with `@PASTA`, direct paths, `\` and `..`), the same name in different folders and a folder that does not exist; navigation with the joystick only (contents, articles, buttons A and B, choosing a button with ↑ ↓); disks written on top of the MSX-DOS 2.44 and 1.03 disks; the interface in English, Portuguese and Spanish (`@LANG`), in both versions; the bookmark (`@MARCADOR`) in both versions: written when leaving an article, not written again when the page did not change, the next session going back to the same page (also page 7 of a 61 KB article read from disk, with ← recomputing the earlier pages), a bookmark for a file that is no longer in `MENU.TXT` (ignored) and a write-protected disk (the magazine keeps working and stops trying). The simulator reports every requested file that is not on the disk.
+Tested scenarios: 256 KB mapper, 128 KB mapper (32 KB cache, cover read from disk) and no mapper; links between articles (3 levels, ESC going back to the right page at each level, the header from the button and from `@CABEÇALHO`); the summary window changing with ↑ ↓; `@TEXTO`; `@NUMERAR NÃO`; interruption of the pre-drawing; 1 and 2 columns; UTF-8 and Windows-1252 files; code blocks spanning pages; programs from the contents, by number and by TAB+ENTER; coming back to a page that starts inside a code block; magazine opened without `MAG.BAT`; articles, images and programs in folders (with `@PASTA`, direct paths, `\` and `..`), the same name in different folders and a folder that does not exist; navigation with the joystick only (contents, articles, buttons A and B, choosing a button with ↑ ↓); disks written on top of the MSX-DOS 2.44 and 1.03 disks; the interface in English, Portuguese and Spanish (`@LANG`), in both versions; the bookmark (`@MARCADOR`) in both versions: written when leaving an article, not written again when the page did not change, the next session going back to the same page (also page 7 of a 61 KB article read from disk, with ← recomputing the earlier pages), a bookmark for a file that is no longer in `MENU.TXT` (ignored) and a write-protected disk (the magazine keeps working and stops trying). The simulator reports every requested file that is not on the disk.
 
 For the DOS 1 version, use `--dos1`. The simulator then offers only the MSX-DOS 1 functions (FCB) and stops with an error if the program calls a DOS 2 function. It also plays the role of the DOS 1 `MAG.BAT`, with `RETURN.BAT` and `MAGPOS.DAT` written to the simulated disk. The VDP follows the ROM: with the C-BIOS MSX2 ROM it is a V9938, without YJK; with the MSX2+ one, a V9958. `--vram 64` simulates a computer with 64 KB of VRAM.
 
@@ -501,7 +551,7 @@ The simulated disk keeps what the magazine writes from one run of `MAG.BAT` to t
 python3 tools/simulator.py dist1/magazine1.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,ESC" --dos1
 ```
 
-Tested scenarios for the DOS 1 version: MSX2 (V9938) with the cover in SCREEN 8; MSX2+ with the cover in SCREEN 12; the same key sequence as the DOS 2 version, with programs from the contents and from buttons (including `..\PROGS\HELLO.COM`, which becomes `HELLO.COM`); pages read from the 32 KB cache identical to those read from disk; coming back through `RETURN.BAT` and `MAGPOS.DAT`; the MSX1 and 64 KB VRAM warnings. The DOS 2 version was tested on DOS 1 (it warns that it needs MSX-DOS 2) and on an MSX2 with DOS 2 (cover in SCREEN 8).
+Tested scenarios for the DOS 1 version: MSX2 (V9938) with the cover in SCREEN 8; MSX2+ with the cover in SCREEN 12; the same key sequence as the DOS 2 version, with programs from the contents and from buttons (including `..\PROGS\HELLO.COM`, which becomes `HELLO.COM`); links between articles (3 levels and back); pages read from the 30 KB cache identical to those read from disk; coming back through `RETURN.BAT` and `MAGPOS.DAT`; the MSX1 and 64 KB VRAM warnings. The DOS 2 version was tested on DOS 1 (it warns that it needs MSX-DOS 2) and on an MSX2 with DOS 2 (cover in SCREEN 8).
 
 > The simulator does not reproduce the real VDP timing or the real MSX-DOS. In particular, disk errors are simulated only in a simplified way (`--write-protect`), and on DOS 1 it does not confirm whether `COMMAND.COM` accepts `BASIC PROGRAM.BAS`. `COMMAND.COM`, the batch and BASIC are simulated in a simplified way. Before distributing, test in openMSX (for example, Panasonic FS-A1WSX with MSX-DOS 2, or Panasonic FS-A1 or Sony HB-F1 with MSX-DOS 1) or on a real machine.
 

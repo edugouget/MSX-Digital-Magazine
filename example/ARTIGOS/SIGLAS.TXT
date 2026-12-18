@@ -1,0 +1,21 @@
+@ Este artigo não está no índice: ele só abre pelos links dos outros.
+@ @CABEÇALHO troca o título da barra de cima (que viria do link).
+@CABEÇALHO Glossário — as siglas do MSX
+@TIT Glossário
+ASCII — empresa japonesa que criou o padrão MSX junto com a Microsoft, em 1983.
+
+BIOS — rotinas na ROM que todo programa do MSX usa para falar com o hardware.
+
+MSX-DOS — sistema de disco do MSX. A versão 1 usa FCBs; a versão 2 traz pastas, handles e o Memory Mapper.
+
+SCREEN 12 — modo de vídeo do MSX2+ com 19.268 cores, usado na capa desta revista.
+
+V9938 / V9958 — os processadores de vídeo do MSX2 e do MSX2+.
+
+YJK — o jeito de codificar cor da SCREEN 12: brilho por ponto e cor compartilhada a cada 4 pontos.
+
+Z80 — o processador do MSX, a 3,58 MHz.
+
+@TIT Mais
+O artigo sobre a edição mostra como criar links e resumos.
+@LINK EDICAO.TXT Como criar a sua própria edição

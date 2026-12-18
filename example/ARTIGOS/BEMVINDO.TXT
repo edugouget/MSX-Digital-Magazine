@@ -16,6 +16,11 @@ Basta escrever, numa linha sozinha, @IMG seguido do nome do arquivo. A imagem é
 @TIT Programas
 No índice, os itens marcados com » são programas: ENTER os executa. Dentro de um artigo, os botões verdes também abrem programas: aperte o número do botão, ou TAB para escolher e ENTER para abrir. Quando o programa termina, a revista volta para onde você estava.
 
+@TIT Links entre artigos
+Um artigo pode abrir outro: os botões com » levam para outro texto. Escolha com o número do botão (ou TAB e ENTER) e, para voltar, aperte ESC: a revista volta para esta mesma página.
+@LINK SIGLAS.TXT Glossário: as siglas do MSX
+@LINK \HISTORIA\HISTORIA.TXT A história do MSX
+
 @TIT Páginas rápidas
 Enquanto você lê, a revista já desenha a próxima página escondida na memória de vídeo: ao apertar →, ela aparece na hora. Os textos e as imagens também ficam guardados na memória do micro depois da primeira leitura, então voltar páginas ou reabrir um artigo não precisa mais do disquete. O tamanho desse cache aparece no rodapé do índice.
 

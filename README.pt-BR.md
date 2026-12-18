@@ -21,6 +21,9 @@ Há também uma **segunda montagem, para MSX2 com MSX-DOS 1, 64 KB de RAM e 128 
 * **Artigos em TXT**: o texto é quebrado em linhas sozinho e paginado. Os comandos `@TIT`, `@IMG`, `@COL` e `@PAG` dão títulos, imagens e quebras de coluna ou página.
 * **Blocos de código** (`@CÓDIGO` … `@FIM`) para artigos técnicos: as linhas aparecem como estão, com espaços e TABs, numa faixa de cor própria.
 * **Programas externos**: uma entrada do índice ou um **botão** dentro do artigo abre um `.COM`, `.BAT` ou `.BAS` do disquete. Quando o programa termina, a revista volta ao mesmo lugar.
+* **Links entre artigos**: um botão `@LINK ARQUIVO.TXT texto` abre outro artigo; ESC volta para o artigo e a página de onde se veio. Os artigos ligados não precisam estar no índice.
+* **Cabeçalho por artigo**: `@CABEÇALHO texto` num artigo troca o título do índice na faixa superior.
+* **Extras opcionais no índice**: textos livres em qualquer lugar da tela (`@TEXTO`), uma janela com o resumo do artigo selecionado (`@RESUMO`, `@JANELA`) e numeração que pode ser desligada (`@NUMERAR NÃO`).
 * **Pastas (subdiretórios)**: artigos, imagens e programas podem ficar em pastas do disquete, com `@PASTA` no índice ou caminhos como `ARTIGOS/HISTORIA.TXT`.
 * **Imagens no meio do texto**, centralizadas na coluna. Se uma imagem não couber no espaço que sobra, passa para a coluna ou página seguinte.
 * **UTF-8**: os acentos do PC aparecem no MSX. O programa também aceita arquivos do Bloco de Notas antigo (Windows-1252/Latin-1), com detecção automática.
@@ -56,9 +59,9 @@ Medido no simulador (tempo de CPU do Z80 a 3,58 MHz; o tempo do disquete real fi
 | Artigo | → ↓ ESPAÇO ENTER | próxima página |
 | Artigo | ← ↑ | página anterior |
 | Artigo | C | alterna entre 1 e 2 colunas |
-| Artigo | 1 a 4 | executa o botão com esse número |
+| Artigo | 1 a 4 | executa o botão (ou segue o link) com esse número |
 | Artigo | TAB, depois ENTER | escolhe um botão e executa |
-| Artigo | ESC | volta ao índice |
+| Artigo | ESC | volta ao índice (ou ao artigo anterior, depois de um link) |
 
 **Joystick** (porta 1 ou 2; o teclado continua valendo ao mesmo tempo):
 
@@ -162,6 +165,10 @@ Comandos do `MENU.TXT`:
 | `@PALETA cor R G B` | muda o tom de uma das 16 cores **no menu** (R, G e B de 0 a 7) |
 | `@LANG PT` | idioma da interface: `EN` (padrão), `PT` ou `ES`. Veja [Idioma da interface](#idioma-da-interface). |
 | `@MARCADOR` | guarda a posição de leitura (`BOOKMARK.DAT`) e volta para ela na próxima vez. `@BOOKMARK` também vale. Veja [Marcador](#marcador-posição-de-leitura). |
+| `@TEXTO x y texto` | texto livre na tela do índice, sem link, em (x, y). Até 5 textos de 60 letras; cores do elemento `TEXTO`. Também aceita `@TEXT`. |
+| `@RESUMO texto` | na(s) linha(s) **depois** de um item: resumo daquele artigo, mostrado numa janela enquanto o item está selecionado. Várias linhas `@RESUMO` se juntam. Também aceita `@SUMMARY`. Itens sem `@RESUMO` mostram a janela vazia. |
+| `@JANELA x y largura altura` | posição e tamanho da janela do resumo. O padrão é `288 156 212 40` (4 linhas de umas 34 letras). Também aceita `@WINDOW`. Cores do elemento `RESUMO`. |
+| `@NUMERAR NÃO` | tira os números da frente dos itens (`@NUMERAR SIM` volta). Também aceita `@NUMBERS OFF`. As teclas numéricas continuam abrindo os programas. |
 | `@PASTA NOME` | pasta dos artigos e programas das linhas seguintes, até o próximo `@PASTA`. `@PASTA` sozinho volta para a pasta da revista. Também aceita `@DIR`. Veja [Pastas](#pastas-subdiretórios). |
 
 ### Cores por artigo e menu
@@ -201,7 +208,8 @@ Elementos do `@COR` (pode escrever com ou sem acento):
 | `ÍNDICE` | palavra "Índice" e o filete | 7, fundo do TEXTO |
 | `AVISO` | mensagens de arquivo não encontrado | 6, fundo do TEXTO |
 | `CÓDIGO` | blocos `@CÓDIGO` | 10 0 |
-| `BOTÃO` | botões `@BOTÃO` | 1 10 |
+| `BOTÃO` | botões `@BOTÃO` e `@LINK` | 1 10 |
+| `RESUMO` | janela do resumo no índice (moldura na cor da tinta) | 9 1 |
 | `BORDA` | borda da tela (só uma cor) | 0 |
 
 As 16 cores da paleta:
@@ -238,6 +246,8 @@ Nos artigos, escreva cada parágrafo numa linha só e deixe uma linha em branco 
 | `@COL` / `@PAG` | pula para a próxima coluna / página |
 | `@CÓDIGO` … `@FIM` | bloco de código (também `@CODIGO` ou `@CODE`) |
 | `@BOTÃO PROG.COM texto` | botão que executa o programa (também `@BOTAO` ou `@PROGRAMA`) |
+| `@LINK OUTRO.TXT texto` | botão que abre outro artigo (veja [Links entre artigos](#links-entre-artigos)) |
+| `@CABEÇALHO texto` | texto da faixa superior deste artigo, no lugar do título do índice (também `@CABECALHO` ou `@HEADER`) |
 | `@@texto` | mostra uma linha que começa com `@` |
 | `@qualquer coisa` | comentário, não aparece |
 
@@ -304,6 +314,46 @@ Tipos de programa:
 
 Voltar da página N para uma página anterior pode levar alguns décimos de segundo por página. Ao voltar de um programa, a revista só conhece a posição da página atual, e as anteriores são recalculadas na primeira vez.
 
+### Links entre artigos
+
+![botões de link e o artigo ligado com o seu cabeçalho](docs/13-link.png)
+
+Todo botão cujo arquivo não é um programa (`.COM`, `.BAT`, `.BAS`) abre esse arquivo como artigo. `@LINK` é igual a `@BOTÃO`, só deixa a intenção mais clara:
+
+```
+@LINK SIGLAS.TXT Glossário: as siglas do MSX
+@LINK \HISTORIA\HISTORIA.TXT A história do MSX
+```
+
+* O link é escolhido como qualquer botão: pelo número, ou com TAB e ENTER (↑ ↓ e A no joystick).
+* **ESC volta** para o artigo e a página onde estava o link. Dá para encadear até **4 níveis** de links; além disso, o link é ignorado.
+* O cabeçalho do artigo ligado é o texto do botão, a não ser que o artigo tenha o seu próprio `@CABEÇALHO`.
+* Os artigos ligados não precisam estar no `MENU.TXT`. No disquete de exemplo, o `SIGLAS.TXT` só é alcançado por link.
+* Os caminhos seguem as regras dos botões: relativos à pasta do artigo atual, `\` a partir da pasta da revista, `..` para a pasta de cima. A versão DOS 1 usa só o nome do arquivo.
+* O marcador (`@MARCADOR`) e a volta dos programas guardam o artigo aberto **pelo índice** e a página onde estava o primeiro link.
+
+![índice com textos livres, janela de resumo e numeração](docs/12-menu-resumo.png)
+
+### Extras do índice: textos, resumo e numeração
+
+Tudo opcional, no `MENU.TXT`:
+
+```
+@TEXTO 26 150 Passe pelos artigos com as setas
+@TEXTO 26 162 para ver o resumo de cada um.
+@JANELA 288 158 216 40
+;@NUMERAR NÃO
+BEMVINDO.TXT  Bem-vindo à revista digital
+@RESUMO Como navegar, imagens, programas e
+@RESUMO links que levam de um artigo a outro.
+HISTORIA.TXT  A história do MSX
+@RESUMO Do padrão japonês de 1983 ao MSX2+.
+```
+
+* A janela do resumo só aparece se pelo menos um item tiver `@RESUMO`. O texto é quebrado para caber na janela; o que não couber é cortado.
+* O resumo é lido do `MENU.TXT` (que está no cache) a cada troca de seleção: leva uns 0,08 s.
+* O `@TEXTO` é desenhado depois da lista, então pode ficar ao lado ou abaixo dela. Cuidado com as figuras (`@IMG`) e com a janela: tudo é desenhado por cima das figuras.
+
 ### Pastas (subdiretórios)
 
 Os artigos, as imagens e os programas podem ficar em pastas. Os caminhos usam `/` ou `\` (tanto faz):
@@ -353,7 +403,7 @@ O `./build.sh` já gera as duas versões: `dist2/magazine2.dsk` (DOS 2) e `dist1
 | Capa | `COVER.SCC` em SCREEN 12 (19.268 cores) | `COVER.SC8` em SCREEN 8 (256 cores, com pontilhado). Num MSX2+, usa a `COVER.SCC` se ela estiver no disquete. |
 | Arquivos | funções por *handle* do DOS 2 | FCB do DOS 1 (no máximo 3 abertos) |
 | Pastas | sim | **não**: tudo fica na raiz, com no máximo 112 arquivos. Os caminhos escritos nos TXT (`ARTIGOS/X.TXT`, `..\PROGS\HELLO.COM`, `@PASTA`) continuam aceitos: a versão DOS 1 usa só o nome do arquivo. Assim o mesmo `MENU.TXT` e os mesmos artigos servem para as duas versões. |
-| Cache de arquivos | até 192 KB na Memory Mapper | **32 KB** nas páginas 1 e 2 da RAM (4000h–BFFFh), que ficam livres na TPA. Cabem o índice e o artigo aberto com as imagens dele; a capa é lida do disco. |
+| Cache de arquivos | até 192 KB na Memory Mapper | **30 KB** nas páginas 1 e 2 da RAM (8000h–BFFFh e 4000h–78E1h), que ficam livres na TPA; a janela do índice, o histórico de links e os textos do menu ficam em 78E2h–7FFFh. Cabem o índice e o artigo aberto com as imagens dele; a capa é lida do disco. |
 | Pré-desenho da página seguinte | igual (na VRAM) | igual |
 | Volta dos programas | variáveis de ambiente | arquivos `RETURN.BAT` e `MAGPOS.DAT` |
 | Sistema | `MSXDOS2.SYS`, `COMMAND2.COM` | `MSXDOS.SYS`, `COMMAND.COM` (também são da ASCII e não vêm no projeto; coloque-os em `system1/`) |
@@ -458,7 +508,7 @@ O formato `.IMG` é: largura (2 bytes) + altura (2 bytes) + linhas de `largura/2
 
 ## Detalhes técnicos
 
-* **.COM carregado em 0100h.** Código e áreas de trabalho ficam abaixo de 4000h (0100h–3CD6h na versão DOS 2). Algumas tabelas ficam na página 3, entre C000h e C7A0h: posições das páginas, botões, variáveis de ambiente, diretório do cache, temas, nome da revista, figuras do menu, tabela de pastas e o último marcador. O montador recusa o programa se a área baixa passar de 4000h. Na partida, se a TPA (a pilha) não passar de C9A0h, a revista avisa "Not enough memory" e sai. Na versão DOS 2, os textos do idioma escolhido ficam em 4000h–4153h e a janela do índice (13 itens) em 4154h–4563h: só a própria revista os lê, nunca durante uma chamada ao DOS (os caminhos vão para o DOS por um buffer na página 3), então a página 1 serve.
+* **.COM carregado em 0100h.** Código e áreas de trabalho ficam abaixo de 4000h (0100h–33D6h na versão DOS 2, 0100h–3FD8h na versão DOS 1). Algumas tabelas ficam na página 3, entre C000h e C7A0h: posições das páginas, botões, variáveis de ambiente, diretório do cache, temas, nome da revista, figuras do menu, tabela de pastas e o último marcador. O montador recusa o programa se a área baixa passar de 4000h. Na partida, se a TPA (a pilha) não passar de C9A0h, a revista avisa "Not enough memory" e sai. Na versão DOS 2, os textos do idioma escolhido ficam em 4000h–4153h a janela do índice (13 itens) em 4154h–4563h, seguida do histórico de links (4 níveis), do cabeçalho do artigo e dos textos do menu até 4871h, e a fonte em 4900h: só a própria revista os lê, nunca durante uma chamada ao DOS (os caminhos vão para o DOS por um buffer na página 3), então a página 1 serve.
 * **Mapa de memória:** a página 1 (4000h–7FFFh) é ocupada pela ROM do disco e pelo kernel do DOS 2 durante interrupções (H.TIMI), BDOS e EXTBIO. A página 2 (8000h–BFFFh) é a janela do cache. Por isso a **pilha fica onde o MSX-DOS a coloca, no topo da TPA (página 3)**. Se a TPA terminar abaixo de C000h, o cache é desligado.
 * **BIOS:** chamado via `CALSLT` (EXPTBL e EXBRSA para a SUB-ROM). A fonte da ROM é lida com `RDSLT`.
 * **Arquivos:** usam as funções por *handle* do MSX-DOS 2 (`43h` abrir, `48h` ler, `4Ah` posicionar, `45h` fechar). Os programas externos usam as variáveis de ambiente (`6Bh` ler, `6Ch` gravar). O marcador é gravado com `44h` criar e `49h` escrever. O programa define uma rotina de abortar (`63h`) para restaurar a tela e uma rotina de erro de disco (`64h`) para o marcador.
@@ -468,7 +518,7 @@ O formato `.IMG` é: largura (2 bytes) + altura (2 bytes) + linhas de `largura/2
 
   ![índice com 41 itens](docs/9-indice-longo.png)
 * **Pastas:** cada arquivo guarda um número de pasta (0 = pasta da revista). A tabela de pastas tem 12 posições de 24 bytes na página 3. O caminho completo, como `HISTORIA\CORES.IMG`, é montado na hora de abrir. O cache compara o nome e o número da pasta.
-* **Limites:** artigos de no máximo 64 KB; 24 arquivos no cache; 11 pastas; imagens de até 184 linhas por coluna; 4 botões por página.
+* **Limites:** artigos de no máximo 64 KB; 24 arquivos no cache; 11 pastas; imagens de até 184 linhas por coluna; 4 botões por página; 4 níveis de links; 5 textos no índice.
 
 ## Testes
 
@@ -478,7 +528,7 @@ O formato `.IMG` é: largura (2 bytes) + altura (2 bytes) + linhas de `largura/2
 python3 tools/simulator.py dist2/magazine2.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,RIGHT,c,ESC"
 ```
 
-Cenários testados: mapper de 256 KB, de 128 KB (cache de 32 KB, capa lida do disco) e sem mapper; interrupção do pré-desenho; 1 e 2 colunas; arquivos UTF-8 e Windows-1252; blocos de código atravessando páginas; programas pelo índice, por número e por TAB+ENTER; volta numa página que começa dentro de um bloco de código; revista aberta sem o `MAG.BAT`; artigos, imagens e programas em pastas (com `@PASTA`, caminho direto, `\` e `..`), o mesmo nome em pastas diferentes e uma pasta que não existe; a navegação só com o joystick (índice, artigos, botões A e B, escolha de botão com ↑ ↓); disquetes gravados sobre o do MSX-DOS 2.44 e o do 1.03; a interface em inglês, português e espanhol (`@LANG`), nas duas versões; o marcador (`@MARCADOR`) nas duas versões: gravado ao sair do artigo, não regravado quando a página não mudou, a sessão seguinte voltando à mesma página (também a página 7 de um artigo de 61 KB lido do disco, com ← recalculando as páginas anteriores), um marcador de um arquivo que não está mais no `MENU.TXT` (ignorado) e um disquete protegido contra gravação (a revista continua e para de tentar). O simulador avisa cada arquivo pedido que não está no disco.
+Cenários testados: mapper de 256 KB, de 128 KB (cache de 32 KB, capa lida do disco) e sem mapper; links entre artigos (3 níveis, ESC voltando para a página certa em cada nível, cabeçalho vindo do botão e do `@CABEÇALHO`); a janela do resumo mudando com ↑ ↓; `@TEXTO`; `@NUMERAR NÃO`; interrupção do pré-desenho; 1 e 2 colunas; arquivos UTF-8 e Windows-1252; blocos de código atravessando páginas; programas pelo índice, por número e por TAB+ENTER; volta numa página que começa dentro de um bloco de código; revista aberta sem o `MAG.BAT`; artigos, imagens e programas em pastas (com `@PASTA`, caminho direto, `\` e `..`), o mesmo nome em pastas diferentes e uma pasta que não existe; a navegação só com o joystick (índice, artigos, botões A e B, escolha de botão com ↑ ↓); disquetes gravados sobre o do MSX-DOS 2.44 e o do 1.03; a interface em inglês, português e espanhol (`@LANG`), nas duas versões; o marcador (`@MARCADOR`) nas duas versões: gravado ao sair do artigo, não regravado quando a página não mudou, a sessão seguinte voltando à mesma página (também a página 7 de um artigo de 61 KB lido do disco, com ← recalculando as páginas anteriores), um marcador de um arquivo que não está mais no `MENU.TXT` (ignorado) e um disquete protegido contra gravação (a revista continua e para de tentar). O simulador avisa cada arquivo pedido que não está no disco.
 
 Para a versão DOS 1, use `--dos1`. O simulador passa a oferecer só as funções do MSX-DOS 1 (FCB) e interrompe com erro se o programa chamar uma função do DOS 2. Ele também faz o papel do `MAG.BAT` do DOS 1, com o `RETURN.BAT` e o `MAGPOS.DAT` gravados no disquete simulado. O VDP segue a ROM: com a ROM de MSX2 do C-BIOS ele é um V9938, sem YJK; com a de MSX2+, um V9958. `--vram 64` simula um micro com 64 KB de VRAM.
 
@@ -488,7 +538,7 @@ O disquete simulado guarda o que a revista grava de uma execução do `MAG.BAT` 
 python3 tools/simulator.py dist1/magazine1.dsk cbios_main_msx2_br.rom screens/ "ENTER,DOWN,ENTER,ESC" --dos1
 ```
 
-Cenários testados na versão DOS 1: MSX2 (V9938) com capa em SCREEN 8; MSX2+ com capa em SCREEN 12; a mesma sequência de teclas da versão DOS 2, com os programas pelo índice e por botões (inclusive `..\PROGS\HELLO.COM`, que vira `HELLO.COM`); páginas lidas do cache de 32 KB idênticas às lidas do disco; a volta pelo `RETURN.BAT` e pelo `MAGPOS.DAT`; os avisos de MSX1 e de 64 KB de VRAM. A versão DOS 2 foi testada num DOS 1 (avisa que precisa do MSX-DOS 2) e num MSX2 com DOS 2 (capa em SCREEN 8).
+Cenários testados na versão DOS 1: MSX2 (V9938) com capa em SCREEN 8; MSX2+ com capa em SCREEN 12; a mesma sequência de teclas da versão DOS 2, com os programas pelo índice e por botões (inclusive `..\PROGS\HELLO.COM`, que vira `HELLO.COM`); páginas lidas do cache de 30 KB idênticas às lidas do disco; a volta pelo `RETURN.BAT` e pelo `MAGPOS.DAT`; os avisos de MSX1 e de 64 KB de VRAM. A versão DOS 2 foi testada num DOS 1 (avisa que precisa do MSX-DOS 2) e num MSX2 com DOS 2 (capa em SCREEN 8).
 
 > O simulador não reproduz o tempo real do VDP nem o MSX-DOS de verdade. Em particular, os erros de disco são simulados só de forma simplificada (`--write-protect`), e no DOS 1 não confirma se o `COMMAND.COM` aceita `BASIC PROGRAMA.BAS`. O `COMMAND.COM`, o lote e o BASIC são simulados de forma simplificada. Antes de distribuir, teste no openMSX (por exemplo, Panasonic FS-A1WSX com MSX-DOS 2, ou Panasonic FS-A1 ou Sony HB-F1 com MSX-DOS 1) ou numa máquina real.
 

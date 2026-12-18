@@ -38,13 +38,14 @@ cd dist2
 python3 ../tools/mkdisk.py $BOOT magazine2.dsk $SYS MAGAZINE.COM COVER.SCC COVER.SC8 \
         MENU.TXT MENU.IMG \
         ARTIGOS/BEMVINDO.TXT ARTIGOS/EDICAO.TXT ARTIGOS/ACENTOS.TXT \
-        ARTIGOS/TECNICO.TXT ARTIGOS/MICRO.IMG \
+        ARTIGOS/TECNICO.TXT ARTIGOS/SIGLAS.TXT ARTIGOS/MICRO.IMG \
         HISTORIA/HISTORIA.TXT HISTORIA/CORES.IMG \
         PROGS/HELLO.COM PROGS/DEMO.BAS
 cd ..
 
 # ----- MSX2 / MSX-DOS 1 / 64 KB RAM / 128 KB VRAM version -----
-rm -rf dist1
+# Removes only the generated files: other disks kept in dist1/ survive
+find dist1 -maxdepth 1 -type f ! -name "*.dsk" -delete 2>/dev/null || true
 mkdir -p dist1
 pasmo --equ DOS1=1 src/magazine.asm dist1/MAGAZINE.COM
 cp dist2/COVER.SCC dist2/COVER.SC8 dist2/MENU.TXT dist2/MENU.IMG dist2/ARTIGOS/* \
@@ -58,5 +59,5 @@ BOOT1=""
 [ -f system1/BASE.DSK ] && BOOT1="--base ../system1/BASE.DSK"
 cd dist1
 python3 ../tools/mkdisk.py --dos1 $BOOT1 magazine1.dsk $SYS1 MAGAZINE.COM COVER.SC8 COVER.SCC \
-        MENU.TXT MENU.IMG BEMVINDO.TXT EDICAO.TXT ACENTOS.TXT TECNICO.TXT MICRO.IMG \
+        MENU.TXT MENU.IMG BEMVINDO.TXT EDICAO.TXT ACENTOS.TXT TECNICO.TXT SIGLAS.TXT MICRO.IMG \
         HISTORIA.TXT CORES.IMG HELLO.COM DEMO.BAS

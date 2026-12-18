@@ -156,12 +156,16 @@ E_INDEX   equ 6
 E_WARN equ 7
 E_CODE   equ 8                   ; code blocks (@CODIGO ... @FIM)
 E_BTN   equ 9                   ; program buttons (@BOTAO)
-NCOLEL  equ 10
+E_SUM   equ 10                  ; summary window of the contents (@RESUMO)
+NCOLEL  equ 11
 INHERIT   equ 0FFh                ; background = the same as TEXT
 MAXMIMG equ 4                   ; pictures on the menu
 MIMGSZ  equ 17                  ; name(13) + x(2) + y(1) + folder(1)
 MAXBTN  equ 4                   ; buttons per page
 BTSZ    equ 19                  ; name(13) x(2) y(1) text position(2) folder(1)
+MAXLNK  equ 4                   ; levels of links between articles (@LINK)
+MAXMTXT equ 5                   ; free texts on the menu (@TEXTO)
+MTXSZ   equ 64                  ; x(2) y(1) text(61)
 IBUFSZ  equ 512                 ; read buffer for images
 MAXDIR  equ 12                  ; different folders (0 is the magazine's)
 DIRLEN  equ 24                  ; path of a folder (23 characters + 0)
@@ -240,6 +244,7 @@ tp_z:   ld (hl),a
         call vout
         xor a
         ld (joyant),a
+        ld (lnkdep),a           ; no link history
         ld (lang),a             ; English, if MENU.TXT has no @LANG
         ld de,s_loading
         ld c,D_STROUT
@@ -353,8 +358,10 @@ m_set:  ld (sel),a
         jr c,m_scr
         ld a,(sel)
         call drawitem
-        jp menukey
-m_scr:  call drawlist
+        jr m_sum
+m_scr:  call drawlist           ; (clears the list area: texts again)
+        call drawmtxt
+m_sum:  call drawsum
         jp menukey
 m_go:   ld a,(nent)
         or a
@@ -1165,6 +1172,8 @@ dm_1:   ; "Contents"
         ld a,(fg)
         call rect
         call drawlist
+        call drawsum
+        call drawmtxt           ; texts without a link (@TEXTO), after
         call footbar
         ld hl,COL0X
         ld (cur_x),hl
@@ -1178,14 +1187,192 @@ dm_1:   ; "Contents"
         jp z,drawstr
         ld hl,s_cache
         call drawstr
-        ld a,(nseg)
-        add a,a
-        add a,a
-        add a,a
-        add a,a
+        ld a,(psize+2)          ; KB = psize / 1024
+        rrca
+        rrca
+        and 0C0h
+        ld b,a
+        ld a,(psize+1)
+        rrca
+        rrca
+        and 3Fh
+        or b
         call drawnum
         ld hl,s_kb
         jp drawstr
+
+; texts without a link (@TEXTO), in the TEXTO colors
+drawmtxt:
+        ld a,(nmtxt)
+        or a
+        ret z
+        ld a,E_TEXT
+        call usecolor
+        ld a,(nmtxt)
+        ld b,a
+        ld hl,mtexts
+dmt_1:  push bc
+        push hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld (cur_x),de
+        ld a,(hl)
+        ld (cur_y),a
+        inc hl
+        call drawcodes
+        pop hl
+        ld de,MTXSZ
+        add hl,de
+        pop bc
+        djnz dmt_1
+        ret
+
+; summary window of the selected item: the @RESUMO lines after it in
+; MENU.TXT (read again from the cache), with the words wrapped
+drawsum:
+        ld a,(sumon)
+        or a
+        ret z
+        ld a,E_SUM
+        call usecolor
+        ld hl,(sw_x)            ; frame (ink) and inside (background)
+        ld de,(sw_w)
+        ld a,(sw_y)
+        ld b,a
+        ld a,(sw_h)
+        ld c,a
+        ld a,(fg)
+        call rect
+        ld hl,(sw_x)
+        inc hl
+        ld de,(sw_w)
+        dec de
+        dec de
+        ld a,(sw_y)
+        inc a
+        ld b,a
+        ld a,(sw_h)
+        sub 2
+        ld c,a
+        ld a,(bg)
+        call rect
+        ld a,(sel)
+        call entabs
+        ld de,13
+        add hl,de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld a,d
+        or e
+        ret z                   ; item without a summary
+        push de
+        xor a
+        ld (odir),a
+        ld hl,fn_menu
+        ld ix,tobj
+        call oopen
+        pop hl
+        ret nz
+        call tseek
+        ld a,(sw_y)
+        add a,3
+        ld (cur_y),a
+        call ds_left
+ds_lp:  call getch
+        jp c,ds_end
+        cp 0Ah
+        jr z,ds_line
+        cp ' '+1
+        jr c,ds_lp
+        ld hl,wbuf              ; word -> wbuf (up to 34 letters)
+        ld b,0
+ds_w:   ld e,a
+        ld a,b
+        cp 34
+        jr nc,ds_w0
+        ld (hl),e
+        inc hl
+        inc b
+ds_w0:  push hl
+        push bc
+        call getch
+        pop bc
+        pop hl
+        jr c,ds_w2
+        cp ' '+1
+        jr nc,ds_w
+        push hl
+        push bc
+        call ungetch
+        pop bc
+        pop hl
+ds_w2:  ld (hl),0
+        ld l,b                  ; end = cur_x + letters*6
+        ld h,0
+        add hl,hl
+        ld d,h
+        ld e,l
+        add hl,hl
+        add hl,de
+        ld de,(cur_x)
+        add hl,de
+        ex de,hl
+        ld hl,(sw_x)            ; right limit = x + width - 4
+        ld bc,(sw_w)
+        add hl,bc
+        ld bc,-4
+        add hl,bc
+        or a
+        sbc hl,de
+        jr nc,ds_fit
+        ld hl,(sw_x)            ; does not fit: next line (if the line
+        ld de,4                 ; already has something)
+        add hl,de
+        ld de,(cur_x)
+        or a
+        sbc hl,de
+        jr z,ds_fit
+        ld a,(cur_y)
+        add a,LINEH
+        ld (cur_y),a
+        call ds_left
+ds_fit: ld a,(sw_y)             ; the line must fit in the window
+        ld hl,sw_h
+        add a,(hl)
+        dec a
+        ld b,a
+        ld a,(cur_y)
+        add a,LINEH-1
+        cp b
+        jr nc,ds_end
+        ld hl,wbuf
+        call drawcodes
+        call advx
+        jp ds_lp
+ds_line:                        ; another line: only if it is @RESUMO
+        call getch
+        jr c,ds_end
+        cp '@'
+        jr nz,ds_end
+        call readcmd
+        ld hl,cmdbuf
+        ld de,s_resumo
+        call streq
+        jp z,ds_lp
+        ld de,s_summary
+        call streq
+        jp z,ds_lp
+ds_end: ld ix,tobj
+        jp oclose
+ds_left:
+        ld hl,(sw_x)
+        ld de,4
+        add hl,de
+        ld (cur_x),hl
+        ret
 
 ; draws the visible items (mtop .. mtop+nvis-1) and the position
 drawlist:
@@ -1329,6 +1516,10 @@ di_1:   call usecolor
         ld de,(lst_w)
         ld a,(bg)
         call rect
+        ld a,(mnum)             ; @NUMERAR NAO: title at the left edge
+        or a
+        ld de,10
+        jr z,di_4
         ld hl,(lst_x)
         ld de,10
         ld a,(tmpi)
@@ -1345,8 +1536,8 @@ di_3:   add hl,de
         ld a,'.'
         call drawch
         call advx
-        ld hl,(lst_x)
         ld de,40
+di_4:   ld hl,(lst_x)
         add hl,de
         ld (cur_x),hl
         ld a,(tmpi)
@@ -1375,6 +1566,8 @@ loadmenu:
         ld (magtitle),a
         ld (nmimg),a
         ld (lmwin),a
+        ld (nmtxt),a
+        ld (sumon),a
         ld (mtop),a
         call lmscan
         ret c
@@ -1426,7 +1619,9 @@ lmscan: xor a
         jr z,lm_0
         scf
         ret
-lm_0:   ld hl,0
+lm_0:   ld a,0FFh               ; no item read yet
+        ld (eslot),a
+        ld hl,0
         call tseek
 lm_line:
         call getch
@@ -1463,6 +1658,10 @@ lm_line:
         ld hl,fnbuf
         ld bc,13
         ldir
+        xor a                   ; bytes 13-14: position of the summary
+        ld (de),a
+        inc de
+        ld (de),a
         ld a,(eslot)
         call entptr
         ld de,16
@@ -1472,7 +1671,9 @@ lm_line:
         ld hl,nent
         inc (hl)
         jp lm_line
-lm_out: ld hl,nent
+lm_out: ld a,0FFh               ; item outside the window
+        ld (eslot),a
+        ld hl,nent
         inc (hl)
         jp lm_skip
 lm_dir: call readcmd
@@ -1483,16 +1684,22 @@ lm_dir: call readcmd
         ld de,s_dir
         call streq
         jp z,lm_folder
+        ld de,s_resumo
+        call streq
+        jp z,lm_sum
+        ld de,s_summary
+        call streq
+        jp z,lm_sum
         ld a,(lmwin)            ; reading the window again: ignore the others
         or a
         jp nz,lm_skip
         ld hl,cmdbuf
         ld de,s_tit
         call streq
-        jr z,lm_title
+        jp z,lm_title
         ld de,s_titulo
         call streq
-        jr z,lm_title
+        jp z,lm_title
         ld de,s_img
         call streq
         jp z,lm_img
@@ -1507,18 +1714,36 @@ lm_dir: call readcmd
         ld de,s_lista
         call streq
         jp z,lm_list
+        ld de,s_texto
+        call streq
+        jp z,lm_text
+        ld de,s_text
+        call streq
+        jp z,lm_text
+        ld de,s_janela
+        call streq
+        jp z,lm_win
+        ld de,s_window
+        call streq
+        jp z,lm_win
+        ld de,s_numerar
+        call streq
+        jp z,lm_num
+        ld de,s_numbers
+        call streq
+        jp z,lm_num
         ld de,s_marcador
         call streq
-        jr z,lm_bm
+        jp z,lm_bm
         ld de,s_bookmark
         call streq
-        jr z,lm_bm
+        jp z,lm_bm
         ld de,s_lang
         call streq
         jr z,lm_lang
         ld de,s_idioma
         call streq
-        jr nz,lm_skip
+        jp nz,lm_skip
 lm_lang:                        ; @LANG PT | EN | ES
         call skipsp
         call readcmd
@@ -1536,7 +1761,97 @@ lm_lang:                        ; @LANG PT | EN | ES
         ld c,0                  ; EN, ENGLISH or anything else
 ll_1:   ld a,c
         ld (lang),a
-        jr lm_skip
+        jp lm_skip
+; @RESUMO text: summary of the item above (several lines continue it).
+; Keeps the position of the text in bytes 13-14 of the entry.
+lm_sum: ld a,1
+        ld (sumon),a
+        ld a,(eslot)
+        cp 0FFh
+        jp z,lm_skip            ; item outside the window
+        call entptr
+        ld de,13
+        add hl,de
+        ld a,(hl)
+        inc hl
+        or (hl)
+        jp nz,lm_skip           ; continuation line
+        push hl
+        call curpos
+        ex de,hl
+        pop hl
+        ld (hl),d
+        dec hl
+        ld (hl),e
+        jp lm_skip
+; @TEXTO x y text: text without a link on the menu screen
+lm_text: ld a,(nmtxt)
+        cp MAXMTXT
+        jp nc,lm_skip
+        call mul64
+        push hl
+        call readnum
+        ex de,hl
+        pop hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        push hl
+        call readnum
+        ld a,l
+        pop hl
+        ld (hl),a
+        inc hl
+        ld b,60
+        call readcodes
+        ld hl,nmtxt
+        inc (hl)
+        jp lm_line
+; @JANELA x y width height: where the summaries appear
+lm_win: call readnum
+        ld (sw_x),hl
+        call readnum
+        ld a,l
+        ld (sw_y),a
+        call readnum
+        ld (sw_w),hl
+        call readnum
+        ld a,l
+        ld (sw_h),a
+        jp lm_skip
+; @NUMERAR NAO (NO, OFF, 0): contents without numbers
+lm_num: call skipsp
+        call readcmd
+        ld hl,(cmdbuf)
+        ld a,l
+        ld c,0
+        cp 'N'
+        jr z,ln_1
+        cp '0'
+        jr z,ln_1
+        cp 'O'
+        jr nz,ln_0
+        ld a,h
+        cp 'F'
+        jr z,ln_1
+ln_0:   inc c
+ln_1:   ld a,c
+        ld (mnum),a
+        jp lm_skip
+; A -> HL = mtexts + A*64
+mul64:  ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld de,mtexts
+        add hl,de
+        ret
+
 lm_bm:  ld a,1                  ; @MARCADOR: keeps the reading position
         ld (bmon),a
         jr lm_skip
@@ -1969,6 +2284,7 @@ dmn_3:  ld (cur_y),a
 article:
         ld (curart),a
         call entabs
+artent: ld (curent),hl          ; HL = entry (menu or link)
         push hl
         ld de,15
         add hl,de
@@ -2145,6 +2461,107 @@ ar_exit:
         call oclose
         jp bmsave
 
+; --- @LINK (or @BOTAO with an article): opens another article. The
+; open one goes to the history (frames) with its page; ESC in the new
+; article comes back to it. HL = button entry.
+ar_link:
+        ld a,(lnkdep)
+        cp MAXLNK
+        jp nc,ar_key            ; too many levels: ignore
+        push hl
+        call frptr              ; frame = copy of the open entry
+        ex de,hl
+        ld hl,(curent)
+        ld bc,80
+        ldir
+        call herepos            ; + page, code flag, position
+        call frptr
+        ld de,13
+        add hl,de
+        ld a,(respg)
+        ld (hl),a
+        inc hl
+        ld a,(rescm)
+        ld (hl),a
+        ld de,77-14
+        add hl,de
+        ld de,(resoff)
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        pop hl                  ; new entry: name and folder of the link
+        push hl
+        ld de,lnkent
+        ld bc,13
+        ldir
+        pop hl
+        push hl
+        ld de,18
+        add hl,de
+        ld a,(hl)
+        ld (lnkent+15),a
+        pop hl
+        ld de,16                ; title = text of the link
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        call tseek
+        ld hl,lnkent+16
+        ld b,60
+        call readcodes
+        ld a,(lnkent+16)
+        or a
+        jr nz,al_1
+        ld hl,lnkent            ; no text: the file name
+        ld de,lnkent+16
+        ld bc,13
+        ldir
+al_1:   ld ix,tobj
+        call oclose
+        ld hl,lnkdep
+        inc (hl)
+        ld hl,lnkent
+        call artent             ; returns with ESC (or article not found)
+        ld hl,lnkdep            ; back: reopen the previous one on its page
+        dec (hl)
+        call frptr
+        push hl
+        ld de,13
+        add hl,de
+        ld a,(hl)
+        ld (respg),a
+        inc hl
+        ld a,(hl)
+        ld (rescm),a
+        ld de,77-14
+        add hl,de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld (resoff),de
+        ld a,1
+        ld (resflag),a
+        pop hl
+        ld a,(lnkdep)
+        or a
+        jr nz,al_2
+        ld a,(curart)           ; level 0: the article of the contents
+        jp article
+al_2:   ld de,lnkent
+        ld bc,80
+        ldir
+        ld hl,lnkent
+        jp artent
+
+; HL = frames + lnkdep*80
+frptr:  ld a,(lnkdep)
+        call mul80
+        ld de,frames
+        add hl,de
+        ret
+
 ; --- buttons of the visible page ---
 ar_num: sub '1'                 ; key 1-4: run the button
         ld hl,nbtn
@@ -2162,6 +2579,10 @@ ar_run: ld c,a                  ; A = button: save where to come back
         ld c,a
         ld a,b
         call btptr
+        push hl
+        call isprog             ; not a program: link to an article
+        pop hl
+        jp nz,ar_link
         push hl
         call savepos
         pop hl
@@ -2378,6 +2799,12 @@ at_lp:  call getch
         ld de,s_paleta
         call streq
         jr z,at_pal
+        ld de,s_cabec
+        call streq
+        jr z,at_head
+        ld de,s_header
+        call streq
+        jr z,at_head
         ld hl,s_contentkw        ; commands that draw something: stop
 at_c1:  ld a,(hl)
         or a
@@ -2398,6 +2825,12 @@ at_com: call skipline           ; other @: comment
 at_color: call do_color
         jr at_lp
 at_pal: call do_pal
+        jr at_lp
+at_head: ld hl,hdrbuf           ; @CABECALHO text: title of the top bar
+        ld b,60
+        call readcodes
+        ld hl,hdrbuf
+        ld (arttitle),hl
         jr at_lp
 
 ;=====================================================================
@@ -2513,6 +2946,20 @@ px_write: ex de,hl                ; writes envbuf..DE to file HL
 savepos:
         ld a,(curart)
         ld (resart),a
+        call herepos
+        ld a,(lnkdep)           ; inside a link: the position of the
+        or a                    ; article of the contents (1st frame)
+        ret z
+        ld hl,frames+13
+        ld a,(hl)
+        ld (respg),a
+        inc hl
+        ld a,(hl)
+        ld (rescm),a
+        ld hl,(frames+77)
+        ld (resoff),hl
+        ret
+herepos:                        ; page on screen -> respg, resoff, rescm
         ld a,(pg)
         ld (respg),a
         call pgptr
@@ -2532,7 +2979,10 @@ savepos:
 ;  It is written when leaving an article (only if it changed) and
 ;  read when the magazine starts.
 ;---------------------------------------------------------------------
-bmsave: ld a,(bmon)
+bmsave: ld a,(lnkdep)           ; leaving a link: not the bookmark
+        or a
+        ret nz
+        ld a,(bmon)
         or a
         ret z
         call savepos
@@ -3209,6 +3659,9 @@ r_d0:   call ungetch
         ld de,s_programa
         call streq
         jp z,d_btn
+        ld de,s_link
+        call streq
+        jp z,d_btn
         call skipline           ; unknown = comment
         jp r_loop
 
@@ -3722,7 +4175,7 @@ rc_1:   call getch
         call upcase
         ld e,a
         ld a,(cnt)
-        cp 8
+        cp 9                    ; up to 9 letters (CABECALHO)
         jr nc,rc_1
         ld c,a
         ld b,0
@@ -4394,7 +4847,7 @@ mapinit:
         ld (hl),40h             ; address.
         ld a,2
         ld (nseg),a
-        ld hl,8000h
+        ld hl,menutab           ; up to the tables at the end of page 1
         ld (psize),hl
         xor a
         ld (psize+2),a
@@ -5429,7 +5882,11 @@ mp_2:   ld a,(hl)
         ret
 
 ; table HL = menutab + A*80
-entptr: ld l,a
+entptr: call mul80
+        ld de,menutab
+        add hl,de
+        ret
+mul80:  ld l,a                  ; HL = A * 80
         ld h,0
         add hl,hl
         add hl,hl
@@ -5439,8 +5896,6 @@ entptr: ld l,a
         ld e,l
         add hl,hl
         add hl,hl
-        add hl,de
-        ld de,menutab
         add hl,de
         ret
 
@@ -5521,9 +5976,20 @@ s_notpa:  db "Not enough memory (TPA too small)",13,10,"$"
 s_contentkw: db "TIT",0,"TITULO",0,"IMG",0,"IMAGEM",0,"COL",0,"COLUNA",0,"PAG",0,"PAGINA",0,0
 s_lista:   db "LISTA",0
 ; @COR elements by letters 2 to 4 (in E_xxx order; BORDA last)
-s_elems:   db "EXT","ITU","ABE","ODA","ENU","ELE","NDI","VIS","ODI","OTA","ORD",0
+s_elems:   db "EXT","ITU","ABE","ODA","ENU","ELE","NDI","VIS","ODI","OTA","ESU","ORD",0
 s_nomenu:  db "MENU.TXT not found on the disk.",0
 s_lang:    db "LANG",0
+s_link:    db "LINK",0
+s_cabec:   db "CABECALHO",0
+s_header:  db "HEADER",0
+s_resumo:  db "RESUMO",0
+s_summary: db "SUMMARY",0
+s_janela:  db "JANELA",0
+s_window:  db "WINDOW",0
+s_texto:   db "TEXTO",0
+s_text:    db "TEXT",0
+s_numerar: db "NUMERAR",0
+s_numbers: db "NUMBERS",0
 s_marcador: db "MARCADOR",0
 s_bookmark: db "BOOKMARK",0
 s_idioma:  db "IDIOMA",0
@@ -5792,7 +6258,8 @@ colors:
         db C_DRED,INHERIT         ; INDEX (word "Contents" and rule)
         db C_RED,INHERIT          ; WARNING (file not found)
         db 10,C_BLACK           ; CODE (@CODIGO ... @FIM)
-        db C_WHITE,10           ; BUTTON (@BOTAO)
+        db C_WHITE,10           ; BUTTON (@BOTAO, @LINK)
+        db C_NAVY,C_WHITE       ; SUMMARY (window of @RESUMO on the menu)
 k_paper   equ colors+1
 border:  db C_BLACK
 ; SCREEN 7 palette (0RRR0BBB, 00000GGG) - same as used in tools/
@@ -5817,6 +6284,11 @@ THEMESZ  equ $-theme                ; colors + border + palette
 lst_x:  dw 30                   ; list of articles (@LISTA)
 lst_y:  db ITEMY
 lst_w:  dw 452
+sw_x:   dw 288                  ; summary window (@JANELA x y width height)
+sw_y:   db 156
+sw_w:   dw 212
+sw_h:   db 40
+mnum:   db 1                    ; 1 = numbered contents (@NUMERAR)
 ncols:  db 2                    ; starts with 2 columns
 fr_x:   dw 0
 fr_y:   dw 0
@@ -5903,9 +6375,16 @@ VPARK   equ 0F000h                      ; VRAM 1F000h (page 1, off screen)
 ;=====================================================================
 pairtab  equ (endprog+255) & 0FF00h     ; 4 bytes, 256-aligned
 exptab   equ pairtab+256                ; 256 bytes, aligned
+        if V_DOS1
 fplanes  equ exptab+256                ; 13 x 256: font in planes
+lowvars  equ fplanes+13*256
+        else
+fplanes  equ 4900h                     ; DOS 2: the font goes to page 1 too
+                                        ; (after p1end: checked at the end)
+lowvars  equ exptab+256
+        endif
 MASKPL   equ fplanes+11*256
-hascover equ fplanes+13*256
+hascover equ lowvars
 sel      equ hascover+1
 nent     equ sel+1
 tmpi     equ nent+1
@@ -6002,13 +6481,16 @@ joyant   equ expcor+1                   ; last joystick state
 joyrep   equ joyant+1                   ; frame of the next repeat
 joykey   equ joyrep+1                   ; 1 = the key came from the joystick
 jiflast  equ joykey+1                   ; JIFFY of the last check (pre-drawing)
-gapend   equ jiflast+1
+lnkdep   equ jiflast+1                  ; links opened (0 = article of the contents)
+curent   equ lnkdep+1                   ; entry of the open article
+nmtxt    equ curent+2                   ; texts without a link on the menu
+sumon    equ nmtxt+1                    ; 1 = MENU.TXT has @RESUMO
+gapend   equ sumon+1
         if gapend > pairtab+256
         .error "variables went past pairtab"
         endif
         if V_DOS1
-menutab  equ iobj+O_SIZE
-ibuf     equ menutab+MAXVIS*80          ; DOS 1: tbuf lives in page 3
+ibuf     equ iobj+O_SIZE                ; DOS 1: tbuf lives in page 3
         else
 tbuf     equ iobj+O_SIZE                ; DOS 2: menutab lives in page 1
 ibuf     equ tbuf+512
@@ -6055,6 +6537,19 @@ langbuf  equ 4000h                      ; phrases of the chosen language: in
                                         ; page 1 (only the magazine reads them)
 menutab  equ langbuf+LANGSZ             ; contents window: page 1 too (DOS
                                         ; calls never get pointers into it)
+        else
+; DOS 1: the same tables at the end of page 1; the cache stops before them
+menutab  equ 8000h-(MAXVIS*80+MAXLNK*80+80+62+MAXMTXT*MTXSZ)
+        endif
+frames   equ menutab+MAXVIS*80              ; link history (entries + page)
+lnkent   equ frames+MAXLNK*80               ; entry of the open link
+hdrbuf   equ lnkent+80                      ; @CABECALHO of the article
+mtexts   equ hdrbuf+62                      ; @TEXTO of the menu
+p1end    equ mtexts+MAXMTXT*MTXSZ
+        if V_DOS1 = 0
+        if p1end > fplanes
+        .error "page 1 tables run into the font"
+        endif
         endif
 
 ; page 3 (C000h-): above everything DOS/BIOS switches pages for,

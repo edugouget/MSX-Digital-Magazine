@@ -12,8 +12,12 @@ Uma linha por artigo: o nome do arquivo e, depois de um espaço, o título. A li
 O índice também pode ter figuras e cores próprias:
 @@IMG MENU.IMG 288 44 — figura com o canto em x = 288, y = 44 (até 4 figuras).
 @@LISTA 16 38 266 — posição (x, y) e largura da lista, para ela não cobrir a figura.
-@@COR SELEÇÃO 1 6 — tinta e fundo de uma parte da tela. As partes são TEXTO, TÍTULO, CABEÇALHO, RODAPÉ, MENU, SELEÇÃO, ÍNDICE, AVISO e BORDA. As cores vão de 0 a 15.
+@@COR SELEÇÃO 1 6 — tinta e fundo de uma parte da tela. As partes são TEXTO, TÍTULO, CABEÇALHO, RODAPÉ, MENU, SELEÇÃO, ÍNDICE, AVISO, CÓDIGO, BOTÃO, RESUMO e BORDA. As cores vão de 0 a 15.
 @@PALETA 9 0 0 2 — muda o tom da cor 9 (vermelho, verde e azul, de 0 a 7).
+@@TEXTO 26 150 Texto — texto sem link em qualquer ponto da tela (até 5).
+@@RESUMO texto — na linha abaixo de um artigo: o resumo que aparece numa janela quando a seta passa por ele. Várias linhas @@RESUMO seguidas formam um resumo maior.
+@@JANELA 288 158 216 40 — posição (x, y), largura e altura da janela dos resumos.
+@@NUMERAR NÃO — índice sem os números.
 Essas cores valem só para o menu. O MENU.TXT deste disquete traz um tema escuro pronto: é só tirar o ; da frente das linhas @COR.
 
 Cada artigo pode ter as suas cores: escreva as linhas @COR e @PALETA no começo do arquivo, antes do texto e do primeiro @TIT. O que não for definido usa as cores padrão (um artigo não herda as cores do menu). Veja o artigo "A história do MSX", que tem um tema próprio.
@@ -28,6 +32,8 @@ Comandos, sempre no início da linha (para começar uma linha com @ de verdade, 
 @@PAG — pula para a próxima página.
 @@CÓDIGO e @FIM — tudo o que estiver entre os dois aparece como bloco de código, linha por linha, com os espaços e as tabulações.
 @@BOTÃO JOGO.COM Texto — botão que executa um programa do disquete.
+@@LINK OUTRO.TXT Texto — botão que abre outro artigo; ESC volta para a página do link. O artigo não precisa estar no índice.
+@@CABEÇALHO texto — no começo do artigo (junto com @@COR), troca o título da barra de cima.
 Qualquer outra linha que comece com @ é um comentário e não aparece.
 
 No índice, uma linha com um programa (.COM, .BAT ou .BAS) no lugar do artigo também o executa. Os programas abrem pelo MAG.BAT, que o disquete já traz: ele executa o programa e depois abre a revista de novo, na mesma página. Um programa em BASIC deve terminar com CALL SYSTEM("MAG") para voltar. O artigo "Programando o MSX em Assembly" mostra tudo isso funcionando.
